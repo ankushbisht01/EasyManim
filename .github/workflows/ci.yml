@@ -40,4 +40,9 @@ jobs:
         
     - name: Test with pytest
       run: |
-        pytest tests
+        pytest tests --cov=easymanim --cov-report=xml
+        
+    - name: Upload coverage reports to Codecov
+      uses: codecov/codecov-action@v4.0.1
+      with:
+        token: ${{ secrets.CODECOV_TOKEN }}
