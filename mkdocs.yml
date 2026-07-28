@@ -1,0 +1,49 @@
+site_name: EasyManim Documentation
+site_description: A Python framework layer over Manim Community Edition for intent-first animation.
+site_author: EasyManim Team
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: indigo
+      accent: deep purple
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: indigo
+      accent: deep purple
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.expand
+    - content.code.copy
+    - content.code.annotate
+
+markdown_extensions:
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences
+  - admonition
+  - pymdownx.details
+
+nav:
+  - Home: index.md
+  - Getting Started: 
+    - Core Concepts: core-concepts.md
+    - Design Philosophy: design-philosophy.md
+  - Primitives:
+    - Scene API (Verbs): scene-api.md
+    - Algorithmic Primitives: algorithmic-primitives.md
+  - Gallery:
+    - Examples: examples.md
+  - Contributing:
+    - Testing: testing.md
+    - Test Report & Solutions: test-report.md
