@@ -21,18 +21,22 @@ class BinomialTheorem(Scene):
     theme = Theme.dark().with_(
         canvas={"background": "#0E1116"},
         colors={
-            "text": "#F5F7FA", "muted": "#94A3B8",
-            "accent": "#5B8CFF",    # a^2
-            "success": "#4ADE80",   # ab
-            "warning": "#FBBF24",   # b^2
+            "text": "#F5F7FA",
+            "muted": "#94A3B8",
+            "accent": "#5B8CFF",  # a^2
+            "success": "#4ADE80",  # ab
+            "warning": "#FBBF24",  # b^2
         },
         timing={"show": 0.5, "write": 0.7, "morph": 0.9, "hide": 0.4},
     )
 
     def cap(self, text, *, color="muted", size=30):
         """A short LaTeX caption at the bottom -- our only running text."""
-        return self.show(self.rich(text, color=self.theme.colors.resolve(color),
-                                   font_size=size), at="bottom", buff="lg")
+        return self.show(
+            self.rich(text, color=self.theme.colors.resolve(color), font_size=size),
+            at="bottom",
+            buff="lg",
+        )
 
     # ---------------------------------------------------------------- script
     def build(self):
@@ -46,20 +50,28 @@ class BinomialTheorem(Scene):
     def intro(self):
         title = self.show(self.rich(r"The Binomial Theorem", font_size=60), at="center")
         self.wait("pause")
-        self.show(self.rich(r"$(a+b)^n$ --- one pattern, 2000 years in the making",
-                            color="muted", font_size=30), below=title, buff="md")
+        self.show(
+            self.rich(
+                r"$(a+b)^n$ --- one pattern, 2000 years in the making", color="muted", font_size=30
+            ),
+            below=title,
+            buff="md",
+        )
         self.wait("read")
         self.wait(1.0)
         self.clear_stage()
 
     # 2. WHY: a visual timeline ----------------------------------------------
     def why_history(self):
-        self.show(self.arrow((-5.6, 0.4), (5.7, 0.4), color="muted", width=2),
-                  transition="create")
+        self.show(self.arrow((-5.6, 0.4), (5.7, 0.4), color="muted", width=2), transition="create")
         self.cap(r"the same pattern, rediscovered again and again", size=28)
 
-        events = [("~200 BCE", "Pingala"), ("~1000 CE", "al-Karaji"),
-                  ("1653", "Pascal"), ("1665", "Newton")]
+        events = [
+            ("~200 BCE", "Pingala"),
+            ("~1000 CE", "al-Karaji"),
+            ("1653", "Pascal"),
+            ("1665", "Newton"),
+        ]
         xs = [-4.5, -1.5, 1.7, 4.4]
         markers = [
             self.group(
@@ -67,7 +79,7 @@ class BinomialTheorem(Scene):
                 self.label(year, at=(x, 0.9), color="muted", size=22),
                 self.label(who, at=(x, -0.1), color="text", size=26),
             )
-            for (year, who), x in zip(events, xs)
+            for (year, who), x in zip(events, xs, strict=False)
         ]
         self.show(*markers, stagger=0.25)
         self.wait("read")
@@ -78,7 +90,7 @@ class BinomialTheorem(Scene):
     def what_area_model(self):
         a, b = 2.2, 1.4
         cx, cy = -3.4, -0.3
-        x0, y0 = cx - (a + b) / 2, cy - (a + b) / 2   # bottom-left corner
+        x0, y0 = cx - (a + b) / 2, cy - (a + b) / 2  # bottom-left corner
 
         # the empty square, with its sides labelled a | b
         frame = self.group(
@@ -94,9 +106,15 @@ class BinomialTheorem(Scene):
 
         # cut it into the four pieces (this IS the expansion)
         a2 = self.rect(a, a, at=(x0 + a / 2, y0 + a / 2), fill="accent", opacity=0.55, label="a^2")
-        ab1 = self.rect(b, a, at=(x0 + a + b / 2, y0 + a / 2), fill="success", opacity=0.55, label="ab")
-        ab2 = self.rect(a, b, at=(x0 + a / 2, y0 + a + b / 2), fill="success", opacity=0.55, label="ab")
-        b2 = self.rect(b, b, at=(x0 + a + b / 2, y0 + a + b / 2), fill="warning", opacity=0.55, label="b^2")
+        ab1 = self.rect(
+            b, a, at=(x0 + a + b / 2, y0 + a / 2), fill="success", opacity=0.55, label="ab"
+        )
+        ab2 = self.rect(
+            a, b, at=(x0 + a / 2, y0 + a + b / 2), fill="success", opacity=0.55, label="ab"
+        )
+        b2 = self.rect(
+            b, b, at=(x0 + a + b / 2, y0 + a + b / 2), fill="warning", opacity=0.55, label="b^2"
+        )
 
         self.hide(cap1)
         cap2 = self.cap(r"cut it where the two lengths meet")
@@ -104,8 +122,10 @@ class BinomialTheorem(Scene):
         self.wait("read")
 
         # the color-matched expansion, terms colored by name
-        eq = self.math(r"(a+b)^2 = a^2 + 2ab + b^2",
-                       colors={"a^2": "accent", "2ab": "success", "b^2": "warning"})
+        eq = self.math(
+            r"(a+b)^2 = a^2 + 2ab + b^2",
+            colors={"a^2": "accent", "2ab": "success", "b^2": "warning"},
+        )
         self.hide(cap2)
         self.show(eq, at=(3.1, 0.2), transition="write")
         self.wait("read")
@@ -113,8 +133,9 @@ class BinomialTheorem(Scene):
         # punchline: there are literally two ab pieces -> coefficient 2
         self.highlight(ab1["surface"], color="text")
         self.highlight(ab2["surface"], color="text")
-        self.cap(r"two identical $ab$ pieces $\Rightarrow$ the coefficient $2$",
-                 color="success", size=28)
+        self.cap(
+            r"two identical $ab$ pieces $\Rightarrow$ the coefficient $2$", color="success", size=28
+        )
         self.wait("read")
         self.wait(1.8)
         self.clear_stage()
@@ -157,12 +178,14 @@ class BinomialTheorem(Scene):
 
         # link row [1 2 1] to the (a+b)^2 coefficients, color matched
         self.hide(*arrows, cap2, sum_cap)
-        self.emphasize(tiles[(3, 1)], color="text")   # un-highlight the 3
+        self.emphasize(tiles[(3, 1)], color="text")  # un-highlight the 3
         self.emphasize(tiles[(2, 0)], color="accent")
         self.emphasize(tiles[(2, 1)], color="success")
         self.emphasize(tiles[(2, 2)], color="warning")
-        link = self.math(r"(a+b)^2 = a^2 + 2ab + b^2",
-                         colors={"a^2": "accent", "2ab": "success", "b^2": "warning"})
+        link = self.math(
+            r"(a+b)^2 = a^2 + 2ab + b^2",
+            colors={"a^2": "accent", "2ab": "success", "b^2": "warning"},
+        )
         self.show(link, at=(0, -2.4), transition="write")
         self.wait("read")
         self.wait(1.2)
@@ -176,8 +199,7 @@ class BinomialTheorem(Scene):
         self.emphasize(tiles[(3, 3)], color="danger")
         cube = self.math(
             r"(a+b)^3 = a^3 + 3a^2b + 3ab^2 + b^3",
-            colors={"a^3": "accent", "3a^2b": "success",
-                    "3ab^2": "warning", "b^3": "danger"},
+            colors={"a^3": "accent", "3a^2b": "success", "3ab^2": "warning", "b^3": "danger"},
         )
         self.show(cube, at=(0, -2.4), transition="write")
         self.cap(r"the next row gives the cube --- the pattern never stops", size=26)
@@ -189,7 +211,8 @@ class BinomialTheorem(Scene):
     def closing(self):
         formula = self.math(
             r"(a+b)^{n} \;=\; \sum_{k=0}^{n} \binom{n}{k}\, a^{\,n-k} b^{\,k}",
-            font_size=52, color=self.theme.colors.accent,
+            font_size=52,
+            color=self.theme.colors.accent,
         )
         self.write(formula, at="center")
         self.wait("pause")

@@ -26,39 +26,80 @@ class AxesElement(StatefulElement):
 
     def _wrap(self, raw: Any, kind: str, name: str | None = None) -> Element[Any]:
         el = self.scene._wrap(raw, kind=kind, name=name)
-        el.metadata["no_fit"] = True   # positioned in axes coords; never auto-fit
+        el.metadata["no_fit"] = True  # positioned in axes coords; never auto-fit
         return el
 
-    def point(self, x: float, y: float, *, color: str = "accent",
-              radius: float = 0.06, name: str | None = None) -> Element[Any]:
+    def point(
+        self,
+        x: float,
+        y: float,
+        *,
+        color: str = "accent",
+        radius: float = 0.06,
+        name: str | None = None,
+    ) -> Element[Any]:
         p = self.scene.adapter.axes_point(self.raw, x, y)
-        raw = self.scene.adapter.make_dot(p, radius=radius,
-                                          color=self.scene.theme.colors.resolve(color))
+        raw = self.scene.adapter.make_dot(
+            p, radius=radius, color=self.scene.theme.colors.resolve(color)
+        )
         return self._wrap(raw, "dot", name)
 
-    def plot(self, fn: Callable[[float], float], *, color: str = "accent",
-             x_range: Sequence[float] | None = None, name: str | None = None) -> Element[Any]:
+    def plot(
+        self,
+        fn: Callable[[float], float],
+        *,
+        color: str = "accent",
+        x_range: Sequence[float] | None = None,
+        name: str | None = None,
+    ) -> Element[Any]:
         raw = self.scene.adapter.axes_plot(
-            self.raw, fn, self.scene.theme.colors.resolve(color),
-            list(x_range) if x_range is not None else None)
+            self.raw,
+            fn,
+            self.scene.theme.colors.resolve(color),
+            list(x_range) if x_range is not None else None,
+        )
         return self._wrap(raw, "curve", name)
 
-    def area(self, fn: Callable[[float], float], x_range: Sequence[float], *,
-             color: str = "accent", opacity: float = 0.45, name: str | None = None) -> Element[Any]:
+    def area(
+        self,
+        fn: Callable[[float], float],
+        x_range: Sequence[float],
+        *,
+        color: str = "accent",
+        opacity: float = 0.45,
+        name: str | None = None,
+    ) -> Element[Any]:
         raw = self.scene.adapter.axes_area(
-            self.raw, fn, list(x_range), self.scene.theme.colors.resolve(color), opacity)
+            self.raw, fn, list(x_range), self.scene.theme.colors.resolve(color), opacity
+        )
         return self._wrap(raw, "area", name)
 
-    def riemann(self, fn: Callable[[float], float], x_range: Sequence[float], *,
-                n: int = 8, color: str = "accent", name: str | None = None) -> Element[Any]:
+    def riemann(
+        self,
+        fn: Callable[[float], float],
+        x_range: Sequence[float],
+        *,
+        n: int = 8,
+        color: str = "accent",
+        name: str | None = None,
+    ) -> Element[Any]:
         raw = self.scene.adapter.axes_riemann(
-            self.raw, fn, list(x_range), n, self.scene.theme.colors.resolve(color))
+            self.raw, fn, list(x_range), n, self.scene.theme.colors.resolve(color)
+        )
         return self._wrap(raw, "riemann", name)
 
-    def tangent(self, fn: Callable[[float], float], x0: float, *,
-                color: str = "warning", length: float = 4.0, name: str | None = None) -> Element[Any]:
+    def tangent(
+        self,
+        fn: Callable[[float], float],
+        x0: float,
+        *,
+        color: str = "warning",
+        length: float = 4.0,
+        name: str | None = None,
+    ) -> Element[Any]:
         raw = self.scene.adapter.axes_tangent(
-            self.raw, fn, x0, self.scene.theme.colors.resolve(color), length)
+            self.raw, fn, x0, self.scene.theme.colors.resolve(color), length
+        )
         return self._wrap(raw, "tangent", name)
 
 
@@ -73,11 +114,15 @@ def axes_element(
 ) -> AxesElement:
     """A coordinate system. Plot on it with .plot / .area / .riemann / .tangent."""
     raw = scene.adapter.make_axes(
-        list(x_range), list(y_range),
+        list(x_range),
+        list(y_range),
         axis_color=scene.theme.colors.text,
         include_numbers=numbers,
     )
     return AxesElement(
-        scene=scene, raw=raw, kind="axes", name=name,
+        scene=scene,
+        raw=raw,
+        kind="axes",
+        name=name,
         metadata={"x_range": list(x_range), "y_range": list(y_range), "no_fit": True},
     )

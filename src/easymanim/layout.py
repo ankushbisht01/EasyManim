@@ -49,4 +49,3 @@ class Layout:
             gap=self._scene.theme.spacing.resolve(gap),
         )
         return group
-

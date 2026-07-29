@@ -20,7 +20,7 @@ has to grow room for narration:
 
 ```python
 class MyScene(Scene):
-    theme = Theme.dark().with_(timing={"pace": 1.9})   # every beat, 1.9x longer
+    theme = Theme.dark().with_(timing={"pace": 1.9})  # every beat, 1.9x longer
 ```
 
 ### `beat(label=None)`
@@ -126,7 +126,7 @@ A rectangle. `fill=None` gives an outline only; `label="a^2"` centers a math lab
 ```python
 box = self.rect(2.2, 1.4, at=(-3, 0), fill="accent", label="a^2")
 self.show(box)
-self.highlight(box["surface"])   # the box, not its label
+self.highlight(box["surface"])  # the box, not its label
 ```
 
 ### `dot(at, *, color="accent", radius=0.08)`

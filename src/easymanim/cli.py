@@ -35,18 +35,14 @@ def _load_scene(path: Path, name: str) -> type[Scene]:
 
 def _cmd_check(args: argparse.Namespace) -> int:
     scene_cls = _load_scene(Path(args.file), args.scene)
-    if getattr(args, "real", False):
-        scene = scene_cls()
-    else:
-        scene = scene_cls.dry_run()
+    scene = scene_cls() if getattr(args, "real", False) else scene_cls.dry_run()
     scene.build()
     mode = "real" if getattr(args, "real", False) else "dry-run"
 
     if getattr(args, "strict", False) or args.bounds or args.collisions:
         issues = scene.layout_issues(bounds=args.bounds, collisions=args.collisions)
         if issues:
-            print(f"FAIL: {args.scene} has {len(issues)} layout issue(s):",
-                  file=sys.stderr)
+            print(f"FAIL: {args.scene} has {len(issues)} layout issue(s):", file=sys.stderr)
             for issue in issues:
                 print(f"  {issue}", file=sys.stderr)
             return 1
@@ -65,7 +61,12 @@ def _cmd_plan(args: argparse.Namespace) -> int:
         minutes = int(total // 60)
         seconds = total % 60
         timestamp = f"{minutes:02d}:{seconds:04.1f}"
-        print(f"  {entry.index:02d} {timestamp} {entry.action:<10} {entry.label:<30} {entry.duration:>5.2f}s")
+        line = (
+            f"  {entry.index:02d} {timestamp}"
+            f" {entry.action:<10} {entry.label:<30}"
+            f" {entry.duration:>5.2f}s"
+        )
+        print(line)
         total += entry.duration
     print(f"\nTOTAL ≈ {total:.1f}s")
     return 0
@@ -86,16 +87,26 @@ def _cmd_render(args: argparse.Namespace) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="easy", description="EasyManim command line tools.")
-    parser.add_argument("--debug-manim", action="store_true", help="Print original Manim tracebacks.")
+    parser.add_argument(
+        "--debug-manim", action="store_true", help="Print original Manim tracebacks."
+    )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     check = subparsers.add_parser("check", help="Validate a scene without rendering.")
     check.add_argument("file")
     check.add_argument("scene")
-    check.add_argument("--real", action="store_true", help="Instantiate real Manim objects to validate kwargs.")
-    check.add_argument("--strict", action="store_true", help="Fail if any container's content overflows its box.")
-    check.add_argument("--bounds", action="store_true", help="Also fail on anything crossing the frame edge.")
-    check.add_argument("--collisions", action="store_true", help="Also fail on substantially overlapping elements.")
+    check.add_argument(
+        "--real", action="store_true", help="Instantiate real Manim objects to validate kwargs."
+    )
+    check.add_argument(
+        "--strict", action="store_true", help="Fail if any container's content overflows its box."
+    )
+    check.add_argument(
+        "--bounds", action="store_true", help="Also fail on anything crossing the frame edge."
+    )
+    check.add_argument(
+        "--collisions", action="store_true", help="Also fail on substantially overlapping elements."
+    )
     check.set_defaults(func=_cmd_check)
 
     plan = subparsers.add_parser("plan", help="Print the EasyManim action plan.")
@@ -118,6 +129,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if getattr(args, "debug_manim", False):
         import os
+
         os.environ["EASYMANIM_DEBUG"] = "1"
     try:
         return int(args.func(args))
@@ -128,4 +140,3 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":  # pragma: no cover
     raise SystemExit(main())
-

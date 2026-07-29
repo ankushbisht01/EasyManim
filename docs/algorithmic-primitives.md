@@ -12,7 +12,7 @@ self.show(arr)
 
 # Stateful algorithmic operations
 arr.compare(0, 1)
-arr.swap(0, 1)          # Visually exchanges cells and updates state
+arr.swap(0, 1)  # Visually exchanges cells and updates state
 arr.mark(1, "success")  # Emphasizes cell at index 1
 ```
 
@@ -101,7 +101,7 @@ A labelled box: a machine, a component, a layer. Parts: `box`, `label`, `sub`.
 ```python
 cpu = self.panel(3.0, 1.3, at=(-3, 0), text="CPU", sub="16 cores", stroke="accent")
 self.show(cpu)
-self.emphasize(cpu["box"], color="warning")   # the frame, not its text
+self.emphasize(cpu["box"], color="warning")  # the frame, not its text
 ```
 
 ### `layers`
@@ -111,10 +111,12 @@ them follows the direction data actually travels.
 ```python
 stack = self.layers(
     [("hardware", "muted"), ("kernel", "accent"), ("your code", "success")],
-    at=(-3.4, -1.8), width=4.0, height=0.7,
+    at=(-3.4, -1.8),
+    width=4.0,
+    height=0.7,
 )
 self.show(stack)
-self.emphasize(stack[1]["box"], color="warning")   # the kernel layer
+self.emphasize(stack[1]["box"], color="warning")  # the kernel layer
 ```
 
 ### `units`
@@ -124,7 +126,7 @@ are sliceable.
 ```python
 cores = self.units(16, cols=8, at=(-3.6, 1.0))
 self.show(cores)
-self.emphasize(*cores.children[:5], color="success")   # the five this VM took
+self.emphasize(*cores.children[:5], color="success")  # the five this VM took
 ```
 
 ### `meter`
@@ -133,17 +135,22 @@ plus each cell by index.
 ```python
 cap = self.meter(10, filled=8, at=(3, 1))
 self.show(cap)
-self.emphasize(cap["9"], color="danger")     # the one that overflowed
+self.emphasize(cap["9"], color="danger")  # the one that overflowed
 ```
 
 ### `terminal`
 A terminal window with left-aligned monospaced output. Each entry is a line or
 `(line, colour)`; lines are addressable by index.
 ```python
-term = self.terminal([
-    ("$ uname -a", "text"),
-    ("Darwin  arm64", "warning"),
-], at=(0, 1), width=7.0, title="shell")
+term = self.terminal(
+    [
+        ("$ uname -a", "text"),
+        ("Darwin  arm64", "warning"),
+    ],
+    at=(0, 1),
+    width=7.0,
+    title="shell",
+)
 self.show(term)
 self.highlight(term["1"], color="warning")
 ```
@@ -154,10 +161,13 @@ Back-to-back bars: two things measured on the same criteria, as
 Labels sit in a centre gutter and bars grow outward, so lengths are compared
 against a shared spine rather than a shared baseline.
 ```python
-chart = self.comparison([
-    ("instruction set", 0.45, 0.85),
-    ("power draw", 0.50, 0.82),
-], at=(0, 0.7))
+chart = self.comparison(
+    [
+        ("instruction set", 0.45, 0.85),
+        ("power draw", 0.50, 0.82),
+    ],
+    at=(0, 0.7),
+)
 self.show(chart)
 ```
 
@@ -224,8 +234,8 @@ optional `at=(x, y)` coordinate. Full signatures live in the
 [Scene API → Geometry Verbs](scene-api.md) page.
 ```python
 self.show(self.rect(2.0, 1.0, at=(-3, 0), stroke="accent"))
-self.show(self.circle(radius=1.5, fill="success"))   # circle is a registered element
-self.show(self.dot((1, 1), color="accent"))          # dot requires a coordinate
+self.show(self.circle(radius=1.5, fill="success"))  # circle is a registered element
+self.show(self.dot((1, 1), color="accent"))  # dot requires a coordinate
 self.show(self.line((-2, 0), (2, 0), color="warning"))
 self.show(self.arrow((0, 0), (1, 1), color="danger"))
 ```
@@ -251,9 +261,9 @@ A LIFO stack drawn as a vertical column (item 0 at the bottom). Verbs:
 ```python
 st = self.stack([3, 7])
 self.show(st)
-st.push(9)          # grows upward
-top = st.pop()      # removes and returns the top value
-st.peek()           # emphasizes the current top
+st.push(9)  # grows upward
+top = st.pop()  # removes and returns the top value
+st.peek()  # emphasizes the current top
 ```
 
 ### `queue` (Data Structures)
@@ -262,9 +272,9 @@ A FIFO queue drawn as a horizontal row (front on the left). Verbs:
 ```python
 q = self.queue([1, 2, 3])
 self.show(q)
-q.enqueue(4)        # added at the back
-first = q.dequeue() # removed from the front
-q.front()           # emphasizes the front value
+q.enqueue(4)  # added at the back
+first = q.dequeue()  # removed from the front
+q.front()  # emphasizes the front value
 ```
 
 > `stack` and `queue` are `SequenceElement` subclasses, so they also inherit
@@ -290,7 +300,7 @@ Scene verbs let you warp the whole grid (and ride vectors along) under a matrix 
 the canonical "linear transformation" visual:
 ```python
 grid = self.plane()
-i, j = self.basis()          # i-hat (green), j-hat (red)
+i, j = self.basis()  # i-hat (green), j-hat (red)
 v = self.vector([-1, 2], color="warning")
 self.show(grid, i, j, v)
 self.transform_space([[1, -1], [1, 1]], grid, i, j, v)
@@ -303,7 +313,7 @@ Specialized probability visuals.
 venn = self.venn_diagram("A", "B", "C")
 self.show(venn)
 
-curve = self.normal_distribution(0, 1)   # mu, sigma
+curve = self.normal_distribution(0, 1)  # mu, sigma
 self.show(curve)
 ```
 
@@ -358,5 +368,5 @@ self.show(link)
 Behaves as a stateful slot at the bottom of the screen. Automatically manages transitions (fading out the old caption when a new one is set).
 ```python
 self.caption("Let's look at this data structure.")
-self.wait("read") # Pauses based on word count!
+self.wait("read")  # Pauses based on word count!
 ```

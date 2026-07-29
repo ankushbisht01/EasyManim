@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -42,22 +42,22 @@ class DryRunMobject:
             if isinstance(child, DryRunMobject) and child.payload == tex:
                 return child
         return None
-        
+
     def scale(self, factor: float) -> DryRunMobject:
         self.placement["scale"] = self.placement.get("scale", 1.0) * factor
         return self
-        
+
     def shift(self, vector: Any) -> DryRunMobject:
         return self
-        
+
     def move_to(self, point: Any) -> DryRunMobject:
         self.placement["at"] = "custom"
         self.center = _as_point(point, self.center)
         return self
-        
+
     def set_color(self, color: Any, family: bool = True) -> DryRunMobject:
         return self
-        
+
     def set_fill(self, color: Any = None, opacity: float = 1.0, **kwargs: Any) -> DryRunMobject:
         return self
 
@@ -220,7 +220,9 @@ class DryRunAdapter:
         if hasattr(raw, "placement"):
             raw.placement.update({"arrange": direction, "gap": gap})
 
-    def fit_to_frame(self, raw: Any, frame_width: float, frame_height: float, pad: float = 0.3) -> None:
+    def fit_to_frame(
+        self, raw: Any, frame_width: float, frame_height: float, pad: float = 0.3
+    ) -> None:
         pass
 
     def make_code(self, source: str, language: str, style: Mapping[str, Any]) -> DryRunMobject:
@@ -230,18 +232,26 @@ class DryRunAdapter:
     # for (`get_entries`, `bars`, `get_brackets`). Without them the factories
     # take their `hasattr` fallbacks, `parts` comes back empty, and `easy check`
     # both fails on valid scenes and silently accepts invalid part names.
-    def make_table(self, data: list[list[str]], include_outer_lines: bool, line_color: str, text_color: str) -> DryRunMobject:
+    def make_table(
+        self, data: list[list[str]], include_outer_lines: bool, line_color: str, text_color: str
+    ) -> DryRunMobject:
         rows = [[DryRunMobject("table.cell", {"text": str(v)}) for v in row] for row in data]
-        mob = DryRunMobject("table", {"data": data},
-                            [cell for row in rows for cell in row])
+        mob = DryRunMobject("table", {"data": data}, [cell for row in rows for cell in row])
         mob.get_entries = lambda pos=None: (  # type: ignore[attr-defined]
             mob.children if pos is None else rows[pos[0] - 1][pos[1] - 1]
         )
         return mob
 
-    def make_bar_chart(self, values: list[float], bar_names: list[str] | None, y_range: list[float], bar_colors: list[str]) -> DryRunMobject:
-        mob = DryRunMobject("bar_chart", {"values": values},
-                            [DryRunMobject("bar", {"value": v}) for v in values])
+    def make_bar_chart(
+        self,
+        values: list[float],
+        bar_names: list[str] | None,
+        y_range: list[float],
+        bar_colors: list[str],
+    ) -> DryRunMobject:
+        mob = DryRunMobject(
+            "bar_chart", {"values": values}, [DryRunMobject("bar", {"value": v}) for v in values]
+        )
         mob.bars = mob.children  # type: ignore[attr-defined]
         return mob
 
@@ -251,46 +261,99 @@ class DryRunAdapter:
     def make_square(self, side_length: float, fill_color: str, stroke_color: str) -> DryRunMobject:
         return DryRunMobject("square", {"side_length": side_length})
 
-    def make_rectangle(self, width: float, height: float, fill_color: str | None,
-                       stroke_color: str, fill_opacity: float, stroke_width: float) -> DryRunMobject:
+    def make_rectangle(
+        self,
+        width: float,
+        height: float,
+        fill_color: str | None,
+        stroke_color: str,
+        fill_opacity: float,
+        stroke_width: float,
+    ) -> DryRunMobject:
         return DryRunMobject("rectangle", {"width": width, "height": height})
 
-    def make_rounded_rectangle(self, width: float, height: float, corner_radius: float, fill_color: str, stroke_color: str) -> DryRunMobject:
+    def make_rounded_rectangle(
+        self, width: float, height: float, corner_radius: float, fill_color: str, stroke_color: str
+    ) -> DryRunMobject:
         return DryRunMobject("rounded_rectangle", {"width": width, "height": height})
 
     def make_line(self, start: Any, end: Any, color: str, width: float) -> DryRunMobject:
         return DryRunMobject("line", {"start": start, "end": end})
 
-    def make_arrow(self, start: Any, end: Any, buff: float, color: str, width: float = 4.0,
-                   tip_length: float = 0.24) -> Any:
-        return DryRunMobject("Arrow", payload={"start": start, "end": end, "buff": buff, "color": color, "stroke_width": width, "tip_length": tip_length})
+    def make_arrow(
+        self,
+        start: Any,
+        end: Any,
+        buff: float,
+        color: str,
+        width: float = 4.0,
+        tip_length: float = 0.24,
+    ) -> Any:
+        return DryRunMobject(
+            "Arrow",
+            payload={
+                "start": start,
+                "end": end,
+                "buff": buff,
+                "color": color,
+                "stroke_width": width,
+                "tip_length": tip_length,
+            },
+        )
 
-    def make_connector(self, start_raw: Any, end_raw: Any, color: str, width: float = 4.0,
-                       buff: float = 0.1, tip_length: float = 0.24) -> Any:
-        return DryRunMobject("Connector", payload={"start_raw": start_raw, "end_raw": end_raw, "color": color, "stroke_width": width, "buff": buff, "tip_length": tip_length})
+    def make_connector(
+        self,
+        start_raw: Any,
+        end_raw: Any,
+        color: str,
+        width: float = 4.0,
+        buff: float = 0.1,
+        tip_length: float = 0.24,
+    ) -> Any:
+        return DryRunMobject(
+            "Connector",
+            payload={
+                "start_raw": start_raw,
+                "end_raw": end_raw,
+                "color": color,
+                "stroke_width": width,
+                "buff": buff,
+                "tip_length": tip_length,
+            },
+        )
 
     def make_dot(self, point: Any, radius: float, color: str) -> Any:
         return DryRunMobject("Dot", payload={"point": point, "radius": radius, "color": color})
 
     def make_matrix(self, matrix: list[list[Any]], text_color: str) -> DryRunMobject:
-        entries = [DryRunMobject("matrix.entry", {"text": str(v)})
-                   for row in matrix for v in row]
+        entries = [DryRunMobject("matrix.entry", {"text": str(v)}) for row in matrix for v in row]
         mob = DryRunMobject("matrix", {"matrix": matrix}, entries)
-        mob.get_entries = lambda: entries          # type: ignore[attr-defined]
+        mob.get_entries = lambda: entries  # type: ignore[attr-defined]
         mob.get_brackets = lambda: DryRunMobject("brackets", None)  # type: ignore[attr-defined]
         return mob
-        
+
     def make_vector(self, direction: list[float], color: str) -> DryRunMobject:
         return DryRunMobject("vector", {"direction": direction})
-        
-    def make_number_plane(self, x_range: list[float], y_range: list[float], line_color: str, axis_color: str) -> DryRunMobject:
+
+    def make_number_plane(
+        self, x_range: list[float], y_range: list[float], line_color: str, axis_color: str
+    ) -> DryRunMobject:
         return DryRunMobject("number_plane", {"x": x_range, "y": y_range})
-        
-    def make_axes(self, x_range: list[float], y_range: list[float], axis_color: str,
-                  x_length: float = 9.0, y_length: float = 5.0, include_numbers: bool = True) -> DryRunMobject:
+
+    def make_axes(
+        self,
+        x_range: list[float],
+        y_range: list[float],
+        axis_color: str,
+        x_length: float = 9.0,
+        y_length: float = 5.0,
+        include_numbers: bool = True,
+    ) -> DryRunMobject:
         return DryRunMobject("axes", {"x": x_range, "y": y_range})
 
-    def plot_on_axes(self, axes: Any, func: Any, color: str, area_opacity: float) -> tuple[DryRunMobject, DryRunMobject]:
+    def plot_on_axes(
+        self, axes: Any, func: Any, color: str, area_opacity: float
+    ) -> tuple[DryRunMobject, DryRunMobject]:
         return DryRunMobject("curve", {}), DryRunMobject("area", {})
 
     def axes_point(self, axes: Any, x: float, y: float) -> list[float]:
@@ -299,26 +362,26 @@ class DryRunAdapter:
     def axes_plot(self, axes: Any, func: Any, color: str, x_range: Any) -> DryRunMobject:
         return DryRunMobject("curve", {"color": color})
 
-    def axes_area(self, axes: Any, func: Any, x_range: Any, color: str, opacity: float) -> DryRunMobject:
+    def axes_area(
+        self, axes: Any, func: Any, x_range: Any, color: str, opacity: float
+    ) -> DryRunMobject:
         return DryRunMobject("area", {"x_range": x_range})
 
     def axes_riemann(self, axes: Any, func: Any, x_range: Any, n: int, color: str) -> DryRunMobject:
         return DryRunMobject("riemann", {"n": n})
 
-    def axes_tangent(self, axes: Any, func: Any, x0: float, color: str, length: float) -> DryRunMobject:
+    def axes_tangent(
+        self, axes: Any, func: Any, x0: float, color: str, length: float
+    ) -> DryRunMobject:
         return DryRunMobject("tangent", {"x0": x0})
 
     def morph_survivor(self, old_raw: Any, new_raw: Any, match: str) -> Any:
         return new_raw
 
-    def show_animation(
-        self, raw: Any, transition: str, opts: AnimationOptions
-    ) -> DryRunAnimation:
+    def show_animation(self, raw: Any, transition: str, opts: AnimationOptions) -> DryRunAnimation:
         return DryRunAnimation(f"show:{transition}", raw, opts)
 
-    def hide_animation(
-        self, raw: Any, transition: str, opts: AnimationOptions
-    ) -> DryRunAnimation:
+    def hide_animation(self, raw: Any, transition: str, opts: AnimationOptions) -> DryRunAnimation:
         return DryRunAnimation(f"hide:{transition}", raw, opts)
 
     def morph_animation(
@@ -341,7 +404,9 @@ class DryRunAdapter:
             raw.opacity = max(0.0, min(1.0, 1.0 - amount))
         return DryRunAnimation("dim", raw, opts, {"amount": amount})
 
-    def emphasize_animation(self, raw: Any, *, color: str, opts: AnimationOptions) -> DryRunAnimation:
+    def emphasize_animation(
+        self, raw: Any, *, color: str, opts: AnimationOptions
+    ) -> DryRunAnimation:
         if hasattr(raw, "color"):
             raw.color = color
         return DryRunAnimation("emphasize", raw, opts, {"color": color})
@@ -349,29 +414,39 @@ class DryRunAdapter:
     def slide_in_animation(self, raw: Any, shift: Any, opts: AnimationOptions) -> DryRunAnimation:
         return DryRunAnimation("slide_in", raw, opts, {"shift": shift})
 
-    def pulse_animation(self, raw: Any, *, scale: float, color: str | None,
-                        opts: AnimationOptions) -> DryRunAnimation:
+    def pulse_animation(
+        self, raw: Any, *, scale: float, color: str | None, opts: AnimationOptions
+    ) -> DryRunAnimation:
         return DryRunAnimation("pulse", raw, opts, {"scale": scale, "color": color})
 
-    def make_counter(self, value: float, *, decimals: int, style: Mapping[str, Any]) -> DryRunMobject:
-        return DryRunMobject("counter", {"value": value, "decimals": decimals,
-                                         "style": dict(style)})
+    def make_counter(
+        self, value: float, *, decimals: int, style: Mapping[str, Any]
+    ) -> DryRunMobject:
+        return DryRunMobject(
+            "counter", {"value": value, "decimals": decimals, "style": dict(style)}
+        )
 
     def count_animation(self, raw: Any, value: float, opts: AnimationOptions) -> DryRunAnimation:
         if isinstance(raw, DryRunMobject) and isinstance(raw.payload, dict):
             raw.payload["value"] = value
         return DryRunAnimation("count", raw, opts, {"value": value})
 
-    def apply_matrix_animation(self, raw: Any, matrix: Sequence[Sequence[float]], opts: AnimationOptions) -> Any:
+    def apply_matrix_animation(
+        self, raw: Any, matrix: Sequence[Sequence[float]], opts: AnimationOptions
+    ) -> Any:
         return {"type": "apply_matrix", "target": raw, "matrix": matrix, "opts": opts}
 
     def shift_animation(self, raw: Any, vector: Any, opts: AnimationOptions) -> DryRunAnimation:
         return DryRunAnimation("shift", raw, opts, {"vector": vector})
 
-    def swap_animations(self, raw_a: Any, raw_b: Any, opts: AnimationOptions) -> list[DryRunAnimation]:
+    def swap_animations(
+        self, raw_a: Any, raw_b: Any, opts: AnimationOptions
+    ) -> list[DryRunAnimation]:
         return [DryRunAnimation("swap", raw_a, opts), DryRunAnimation("swap", raw_b, opts)]
 
-    def relabel_animation(self, old_raw: Any, text: str, color: str, opts: AnimationOptions) -> DryRunAnimation:
+    def relabel_animation(
+        self, old_raw: Any, text: str, color: str, opts: AnimationOptions
+    ) -> DryRunAnimation:
         return DryRunAnimation("relabel", old_raw, opts, {"text": text})
 
     def apply_function_animation(self, raw: Any, func: Any, opts: AnimationOptions) -> Any:
@@ -393,4 +468,3 @@ class DryRunAdapter:
 
     def wait(self, scene: Any, duration: float) -> None:
         self.waits.append(duration)
-

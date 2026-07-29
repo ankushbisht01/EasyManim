@@ -65,7 +65,8 @@ class ManimCE020Adapter:
         if weight == "bold":
             kwargs["weight"] = getattr(self.m, "BOLD", "BOLD")
         elif weight is not None:
-            # Re-add it if the user passed something specific, in case they're using a custom font that supports it.
+            # Re-add it if the user passed something specific,
+            # in case they're using a custom font that supports it.
             kwargs["weight"] = weight
 
         # Typographic spacing. `leading` maps to Manim's line_spacing (multi-line
@@ -182,8 +183,15 @@ class ManimCE020Adapter:
         else:
             raw.arrange(self.m.RIGHT, buff=gap)
 
-    def fit_to_frame(self, raw: Any, frame_width: float, frame_height: float, pad: float = 0.3) -> None:
-        if not hasattr(raw, "width") or not hasattr(raw, "height") or not hasattr(raw, "scale") or not hasattr(raw, "move_to"):
+    def fit_to_frame(
+        self, raw: Any, frame_width: float, frame_height: float, pad: float = 0.3
+    ) -> None:
+        if (
+            not hasattr(raw, "width")
+            or not hasattr(raw, "height")
+            or not hasattr(raw, "scale")
+            or not hasattr(raw, "move_to")
+        ):
             return
         fw, fh = frame_width, frame_height
         if raw.width > fw - 2 * pad:
@@ -205,7 +213,7 @@ class ManimCE020Adapter:
                 formatter_style="monokai",
                 background="window",
                 paragraph_config={"font": font},
-                **kwargs
+                **kwargs,
             )
         except TypeError:
             return self.m.Code(
@@ -215,10 +223,12 @@ class ManimCE020Adapter:
                 formatter_style="monokai",
                 background="window",
                 font=font,
-                **kwargs
+                **kwargs,
             )
 
-    def make_table(self, data: list[list[str]], include_outer_lines: bool, line_color: str, text_color: str) -> Any:
+    def make_table(
+        self, data: list[list[str]], include_outer_lines: bool, line_color: str, text_color: str
+    ) -> Any:
         table = self.m.Table(
             table=data,
             include_outer_lines=include_outer_lines,
@@ -228,7 +238,13 @@ class ManimCE020Adapter:
             entry.set_color(text_color)
         return table
 
-    def make_bar_chart(self, values: list[float], bar_names: list[str] | None, y_range: list[float], bar_colors: list[str]) -> Any:
+    def make_bar_chart(
+        self,
+        values: list[float],
+        bar_names: list[str] | None,
+        y_range: list[float],
+        bar_colors: list[str],
+    ) -> Any:
         return self.m.BarChart(
             values=values,
             bar_names=bar_names,
@@ -239,11 +255,15 @@ class ManimCE020Adapter:
         )
 
     def make_circle(self, radius: float, fill_color: str, stroke_color: str) -> Any:
-        circle = self.m.Circle(radius=radius, color=stroke_color, fill_color=fill_color, fill_opacity=1)
+        circle = self.m.Circle(
+            radius=radius, color=stroke_color, fill_color=fill_color, fill_opacity=1
+        )
         return circle
 
     def make_square(self, side_length: float, fill_color: str, stroke_color: str) -> Any:
-        square = self.m.Square(side_length=side_length, color=stroke_color, fill_color=fill_color, fill_opacity=1)
+        square = self.m.Square(
+            side_length=side_length, color=stroke_color, fill_color=fill_color, fill_opacity=1
+        )
         return square
 
     def make_rectangle(
@@ -261,15 +281,25 @@ class ManimCE020Adapter:
             rect.set_fill(fill_color, opacity=fill_opacity)
         return rect
 
-    def make_rounded_rectangle(self, width: float, height: float, corner_radius: float, fill_color: str, stroke_color: str) -> Any:
-        rect = self.m.RoundedRectangle(width=width, height=height, corner_radius=corner_radius, color=stroke_color, fill_color=fill_color, fill_opacity=1)
+    def make_rounded_rectangle(
+        self, width: float, height: float, corner_radius: float, fill_color: str, stroke_color: str
+    ) -> Any:
+        rect = self.m.RoundedRectangle(
+            width=width,
+            height=height,
+            corner_radius=corner_radius,
+            color=stroke_color,
+            fill_color=fill_color,
+            fill_opacity=1,
+        )
         return rect
 
     def make_line(self, start: Any, end: Any, color: str, width: float) -> Any:
         return self.m.Line(start, end, color=color, stroke_width=width)
 
-    def _arrow(self, start: Any, end: Any, *, buff: float, color: str, width: float,
-               tip_length: float) -> Any:
+    def _arrow(
+        self, start: Any, end: Any, *, buff: float, color: str, width: float, tip_length: float
+    ) -> Any:
         """The single arrow constructor every arrow-like verb funnels through.
 
         ``tip_length`` is honoured as an absolute size: Manim would otherwise
@@ -280,30 +310,47 @@ class ManimCE020Adapter:
         an explicit ``tip_length`` makes every arrow render identically.
         """
         return self.m.Arrow(
-            start, end, buff=buff, color=color, stroke_width=width,
+            start,
+            end,
+            buff=buff,
+            color=color,
+            stroke_width=width,
             tip_length=tip_length,
             max_tip_length_to_length_ratio=1.0,
             max_stroke_width_to_length_ratio=999.0,
         )
 
-    def make_arrow(self, start: Any, end: Any, buff: float, color: str, width: float = 4.0,
-                   tip_length: float = 0.24) -> Any:
-        return self._arrow(start, end, buff=buff, color=color, width=width,
-                           tip_length=tip_length)
+    def make_arrow(
+        self,
+        start: Any,
+        end: Any,
+        buff: float,
+        color: str,
+        width: float = 4.0,
+        tip_length: float = 0.24,
+    ) -> Any:
+        return self._arrow(start, end, buff=buff, color=color, width=width, tip_length=tip_length)
 
-    def make_connector(self, start_raw: Any, end_raw: Any, color: str, width: float = 4.0,
-                       buff: float = 0.1, tip_length: float = 0.24) -> Any:
+    def make_connector(
+        self,
+        start_raw: Any,
+        end_raw: Any,
+        color: str,
+        width: float = 4.0,
+        buff: float = 0.1,
+        tip_length: float = 0.24,
+    ) -> Any:
         # Passing the two mobjects lets Manim anchor the arrow to their
         # boundaries; the geometry is otherwise identical to make_arrow, so the
         # two share one tip/stroke policy rather than drifting apart.
         try:
-            return self._arrow(start_raw, end_raw, buff=buff, color=color, width=width,
-                              tip_length=tip_length)
+            return self._arrow(
+                start_raw, end_raw, buff=buff, color=color, width=width, tip_length=tip_length
+            )
         except Exception:
             c1 = start_raw.get_center() if hasattr(start_raw, "get_center") else start_raw
             c2 = end_raw.get_center() if hasattr(end_raw, "get_center") else end_raw
-            return self._arrow(c1, c2, buff=buff, color=color, width=width,
-                              tip_length=tip_length)
+            return self._arrow(c1, c2, buff=buff, color=color, width=width, tip_length=tip_length)
 
     def make_dot(self, point: Any, radius: float, color: str) -> Any:
         return self.m.Dot(point=point, radius=radius, color=color)
@@ -314,35 +361,45 @@ class ManimCE020Adapter:
         for entry in m_matrix.get_entries():
             entry.set_color(text_color)
         return m_matrix
-        
+
     def make_vector(self, direction: list[float], color: str) -> Any:
         return self.m.Vector(direction, color=color)
-        
-    def make_number_plane(self, x_range: list[float], y_range: list[float], line_color: str, axis_color: str) -> Any:
+
+    def make_number_plane(
+        self, x_range: list[float], y_range: list[float], line_color: str, axis_color: str
+    ) -> Any:
         return self.m.NumberPlane(
             x_range=x_range,
             y_range=y_range,
             background_line_style={
                 "stroke_color": line_color,
                 "stroke_width": 2,
-                "stroke_opacity": 0.5
+                "stroke_opacity": 0.5,
             },
-            axis_config={"color": axis_color}
+            axis_config={"color": axis_color},
         )
-        
-    def make_axes(self, x_range: list[float], y_range: list[float], axis_color: str,
-                  x_length: float = 9.0, y_length: float = 5.0, include_numbers: bool = True) -> Any:
+
+    def make_axes(
+        self,
+        x_range: list[float],
+        y_range: list[float],
+        axis_color: str,
+        x_length: float = 9.0,
+        y_length: float = 5.0,
+        include_numbers: bool = True,
+    ) -> Any:
         return self.m.Axes(
             x_range=x_range,
             y_range=y_range,
             x_length=x_length,
             y_length=y_length,
-            axis_config={"color": axis_color, "include_numbers": include_numbers,
-                         "font_size": 20},
+            axis_config={"color": axis_color, "include_numbers": include_numbers, "font_size": 20},
             tips=True,
         )
 
-    def plot_on_axes(self, axes: Any, func: Any, color: str, area_opacity: float) -> tuple[Any, Any]:
+    def plot_on_axes(
+        self, axes: Any, func: Any, color: str, area_opacity: float
+    ) -> tuple[Any, Any]:
         curve = axes.plot(func, color=color)
         area = axes.get_area(curve, color=color, opacity=area_opacity)
         return curve, area
@@ -356,7 +413,9 @@ class ManimCE020Adapter:
             return axes.plot(func, color=color, x_range=x_range)
         return axes.plot(func, color=color)
 
-    def axes_area(self, axes: Any, func: Any, x_range: list[float], color: str, opacity: float) -> Any:
+    def axes_area(
+        self, axes: Any, func: Any, x_range: list[float], color: str, opacity: float
+    ) -> Any:
         graph = axes.plot(func, x_range=[x_range[0], x_range[1]])
         return axes.get_area(graph, x_range=[x_range[0], x_range[1]], color=color, opacity=opacity)
 
@@ -365,9 +424,14 @@ class ManimCE020Adapter:
         a, b = x_range[0], x_range[1]
         dx = (b - a) / max(1, n)
         return axes.get_riemann_rectangles(
-            graph, x_range=[a, b], dx=dx, input_sample_type="left",
-            stroke_width=0.4, stroke_color=self.m.WHITE,
-            fill_opacity=0.7, color=color,
+            graph,
+            x_range=[a, b],
+            dx=dx,
+            input_sample_type="left",
+            stroke_width=0.4,
+            stroke_color=self.m.WHITE,
+            fill_opacity=0.7,
+            color=color,
         )
 
     def axes_tangent(self, axes: Any, func: Any, x0: float, color: str, length: float) -> Any:
@@ -395,7 +459,9 @@ class ManimCE020Adapter:
         if transition == "write":
             return self.m.Write(raw, run_time=opts.run_time, rate_func=self._rate_func(opts.easing))
         if transition == "create":
-            return self.m.Create(raw, run_time=opts.run_time, rate_func=self._rate_func(opts.easing))
+            return self.m.Create(
+                raw, run_time=opts.run_time, rate_func=self._rate_func(opts.easing)
+            )
         if transition == "grow":
             return self.m.GrowFromEdge(
                 raw,
@@ -411,13 +477,18 @@ class ManimCE020Adapter:
 
     def slide_in_animation(self, raw: Any, shift: Sequence[float], opts: AnimationOptions) -> Any:
         v = self.m.RIGHT * shift[0] + self.m.UP * shift[1]
-        return self.m.FadeIn(raw, shift=v, run_time=opts.run_time,
-                             rate_func=self._rate_func(opts.easing))
+        return self.m.FadeIn(
+            raw, shift=v, run_time=opts.run_time, rate_func=self._rate_func(opts.easing)
+        )
 
-    def pulse_animation(self, raw: Any, *, scale: float, color: str | None,
-                        opts: AnimationOptions) -> Any:
-        kwargs: dict[str, Any] = {"scale_factor": scale, "run_time": opts.run_time,
-                                  "rate_func": self._rate_func(opts.easing)}
+    def pulse_animation(
+        self, raw: Any, *, scale: float, color: str | None, opts: AnimationOptions
+    ) -> Any:
+        kwargs: dict[str, Any] = {
+            "scale_factor": scale,
+            "run_time": opts.run_time,
+            "rate_func": self._rate_func(opts.easing),
+        }
         if color is not None:
             kwargs["color"] = color
         return self.m.Indicate(raw, **kwargs)
@@ -436,10 +507,14 @@ class ManimCE020Adapter:
 
     def hide_animation(self, raw: Any, transition: str, opts: AnimationOptions) -> Any:
         if transition == "fade":
-            return self.m.FadeOut(raw, run_time=opts.run_time, rate_func=self._rate_func(opts.easing))
+            return self.m.FadeOut(
+                raw, run_time=opts.run_time, rate_func=self._rate_func(opts.easing)
+            )
         return self.m.Uncreate(raw, run_time=opts.run_time, rate_func=self._rate_func(opts.easing))
 
-    def morph_animation(self, old_raw: Any, new_raw: Any, match: str, opts: AnimationOptions) -> Any:
+    def morph_animation(
+        self, old_raw: Any, new_raw: Any, match: str, opts: AnimationOptions
+    ) -> Any:
         is_tex_pair = isinstance(old_raw, (self.m.MathTex, self.m.Tex)) and isinstance(
             new_raw,
             (self.m.MathTex, self.m.Tex),
@@ -489,22 +564,21 @@ class ManimCE020Adapter:
 
     def dim_animation(self, raw: Any, *, amount: float, opts: AnimationOptions) -> Any:
         opacity = max(0.0, min(1.0, 1.0 - amount))
-        return raw.animate(run_time=opts.run_time, rate_func=self._rate_func(opts.easing)).set_opacity(
-            opacity
-        )
+        return raw.animate(
+            run_time=opts.run_time, rate_func=self._rate_func(opts.easing)
+        ).set_opacity(opacity)
 
     def emphasize_animation(self, raw: Any, *, color: str, opts: AnimationOptions) -> Any:
-        return raw.animate(run_time=opts.run_time, rate_func=self._rate_func(opts.easing)).set_color(
-            color
-        )
-        
-    def apply_matrix_animation(self, raw: Any, matrix: Sequence[Sequence[float]], opts: AnimationOptions) -> Any:
+        return raw.animate(
+            run_time=opts.run_time, rate_func=self._rate_func(opts.easing)
+        ).set_color(color)
+
+    def apply_matrix_animation(
+        self, raw: Any, matrix: Sequence[Sequence[float]], opts: AnimationOptions
+    ) -> Any:
         # Note: Manim CE ApplyMatrix takes (matrix, mobject) in that order.
         return self.m.ApplyMatrix(
-            matrix,
-            raw,
-            run_time=opts.run_time,
-            rate_func=self._rate_func(opts.easing)
+            matrix, raw, run_time=opts.run_time, rate_func=self._rate_func(opts.easing)
         )
 
     def shift_animation(self, raw: Any, vector: Sequence[float], opts: AnimationOptions) -> Any:
@@ -516,10 +590,12 @@ class ManimCE020Adapter:
         pb = raw_b.get_center().copy()
         arc = getattr(self.m, "PI", 3.141592653589793) / 2
         return [
-            raw_a.animate(run_time=opts.run_time, path_arc=arc,
-                          rate_func=self._rate_func(opts.easing)).move_to(pb),
-            raw_b.animate(run_time=opts.run_time, path_arc=-arc,
-                          rate_func=self._rate_func(opts.easing)).move_to(pa),
+            raw_a.animate(
+                run_time=opts.run_time, path_arc=arc, rate_func=self._rate_func(opts.easing)
+            ).move_to(pb),
+            raw_b.animate(
+                run_time=opts.run_time, path_arc=-arc, rate_func=self._rate_func(opts.easing)
+            ).move_to(pa),
         ]
 
     def relabel_animation(self, old_raw: Any, text: str, color: str, opts: AnimationOptions) -> Any:
@@ -528,18 +604,18 @@ class ManimCE020Adapter:
             new.scale_to_fit_height(old_raw.height)
         if hasattr(old_raw, "get_center"):
             new.move_to(old_raw.get_center())
-        return self.m.Transform(old_raw, new, run_time=opts.run_time,
-                                rate_func=self._rate_func(opts.easing))
-        
-    def apply_function_animation(self, raw: Any, func: Any, opts: AnimationOptions) -> Any:
-        return self.m.ApplyPointwiseFunction(
-            func,
-            raw,
-            run_time=opts.run_time,
-            rate_func=self._rate_func(opts.easing)
+        return self.m.Transform(
+            old_raw, new, run_time=opts.run_time, rate_func=self._rate_func(opts.easing)
         )
 
-    def focus_animation(self, scene: Any, raw: Any, *, margin: float, opts: AnimationOptions) -> Any:
+    def apply_function_animation(self, raw: Any, func: Any, opts: AnimationOptions) -> Any:
+        return self.m.ApplyPointwiseFunction(
+            func, raw, run_time=opts.run_time, rate_func=self._rate_func(opts.easing)
+        )
+
+    def focus_animation(
+        self, scene: Any, raw: Any, *, margin: float, opts: AnimationOptions
+    ) -> Any:
         frame = getattr(getattr(scene, "camera", None), "frame", None)
         if frame is None:
             return self.m.Indicate(
@@ -549,19 +625,21 @@ class ManimCE020Adapter:
             )
         width = getattr(raw, "width", 0) + margin * 2
         height = getattr(raw, "height", 0) + margin * 2
-        
+
         target_aspect = width / height if height > 0 else 1.0
         frame_aspect = frame.width / frame.height if frame.height > 0 else 1.0
-        
+
         target_width = width if target_aspect > frame_aspect else height * frame_aspect
-            
+
         # Prevent over-zooming (e.g. on small elements like equations)
         min_frame_width = frame.width * 0.4
         target_width = max(target_width, min_frame_width)
-            
-        return frame.animate(run_time=opts.run_time, rate_func=self._rate_func(opts.easing)).move_to(
-            raw
-        ).set(width=target_width)
+
+        return (
+            frame.animate(run_time=opts.run_time, rate_func=self._rate_func(opts.easing))
+            .move_to(raw)
+            .set(width=target_width)
+        )
 
     def play(self, scene: Any, animations: Iterable[Any], opts: AnimationOptions) -> None:
         animation_list = list(animations)

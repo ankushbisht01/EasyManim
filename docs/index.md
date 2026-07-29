@@ -25,6 +25,7 @@ Here is a quick example of completing the square using EasyManim:
 ```python
 from easymanim import Scene
 
+
 class CompletingTheSquare(Scene):
     def build(self):
         title = self.title("Completing the square")

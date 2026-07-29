@@ -11,14 +11,20 @@ from easymanim import Scene, Theme
 
 
 def f(x):
-    return 4 - 0.3 * (x - 2.5) ** 2   # a smooth positive hump on [0, 5]
+    return 4 - 0.3 * (x - 2.5) ** 2  # a smooth positive hump on [0, 5]
 
 
 class AreaUnderCurve(Scene):
     theme = Theme.dark().with_(
         canvas={"background": "#0E1116"},
-        colors={"text": "#F5F7FA", "muted": "#94A3B8", "accent": "#5B8CFF",
-                "success": "#4ADE80", "warning": "#FBBF24", "danger": "#F87171"},
+        colors={
+            "text": "#F5F7FA",
+            "muted": "#94A3B8",
+            "accent": "#5B8CFF",
+            "success": "#4ADE80",
+            "warning": "#FBBF24",
+            "danger": "#F87171",
+        },
         timing={"show": 0.5, "write": 0.7, "morph": 0.9, "hide": 0.4},
     )
 
@@ -33,8 +39,11 @@ class AreaUnderCurve(Scene):
     def intro(self):
         title = self.show(self.rich(r"Area Under a Curve", font_size=54), at="center")
         self.wait("pause")
-        self.show(self.rich(r"the idea behind the \emph{integral}", color="muted",
-                            font_size=30), below=title, buff="md")
+        self.show(
+            self.rich(r"the idea behind the \emph{integral}", color="muted", font_size=30),
+            below=title,
+            buff="md",
+        )
         self.wait("read")
         self.clear_stage()
 
@@ -74,8 +83,9 @@ class AreaUnderCurve(Scene):
         self.caption(r"in the limit, the rectangles \emph{are} the area", font_size=28)
         self.wait("read")
 
-        integral = self.math(r"\text{Area} = \int_{a}^{b} f(x)\,dx",
-                             color=self.theme.colors.warning, font_size=44)
+        integral = self.math(
+            r"\text{Area} = \int_{a}^{b} f(x)\,dx", color=self.theme.colors.warning, font_size=44
+        )
         self.show(integral, at=(0, 3.1), transition="write")
         self.emphasize(integral, color="success")
         self.wait("read")

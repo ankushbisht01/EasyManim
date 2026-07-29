@@ -74,8 +74,7 @@ def _find_overflow(element: Element[Any], tol: float) -> LayoutIssue | None:
     if cw > bw + tol or ch > bh + tol:
         return LayoutIssue(
             "overflow",
-            f"{element.label!r}: content {cw:.2f}×{ch:.2f} does not fit box "
-            f"{bw:.2f}×{bh:.2f}",
+            f"{element.label!r}: content {cw:.2f}×{ch:.2f} does not fit box {bw:.2f}×{bh:.2f}",
             (element,),
         )
     return None
@@ -94,8 +93,7 @@ def _find_out_of_frame(
     if over_x > 0.0 or over_y > 0.0:
         return LayoutIssue(
             "out_of_frame",
-            f"{element.label!r} extends past the frame edge "
-            f"(by {max(over_x, over_y):.2f} units)",
+            f"{element.label!r} extends past the frame edge (by {max(over_x, over_y):.2f} units)",
             (element,),
         )
     return None
@@ -119,9 +117,12 @@ def _is_kin(a: Element[Any], b: Element[Any]) -> bool:
 
     Kin overlap is expected, not a defect, so collision detection ignores it.
     """
-    return b in a.children or a in b.children or any(
-        part is b for part in a.parts.values()
-    ) or any(part is a for part in b.parts.values())
+    return (
+        b in a.children
+        or a in b.children
+        or any(part is b for part in a.parts.values())
+        or any(part is a for part in b.parts.values())
+    )
 
 
 def check_layout(

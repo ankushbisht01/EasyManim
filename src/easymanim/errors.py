@@ -62,4 +62,3 @@ class LayoutOverflowError(EasyManimError):
     Detected without rendering, so 'the box does not bound its text' becomes a
     check that fails in CI rather than something a reviewer has to spot.
     """
-

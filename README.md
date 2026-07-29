@@ -49,12 +49,12 @@ and over. Each returns a group whose pieces stay addressable.
 ```python
 cpu = self.panel(3.0, 1.3, at=(-3, 0), text="CPU", sub="16 cores")
 stack = self.layers([("hardware", "muted"), ("kernel", "accent"), "your code"])
-cores = self.units(16, cols=8)                 # countable resources
-cap = self.meter(10, filled=8)                 # capacity, and overflow
+cores = self.units(16, cols=8)  # countable resources
+cap = self.meter(10, filled=8)  # capacity, and overflow
 term = self.terminal([("$ uname -a", "text"), ("Darwin", "warning")])
 chart = self.comparison([("power draw", 0.5, 0.82)])
 
-self.emphasize(cpu["box"], color="warning")    # the frame, not its text
+self.emphasize(cpu["box"], color="warning")  # the frame, not its text
 self.travel(pulse, [l.at("center") for l in stack.children])
 ```
 

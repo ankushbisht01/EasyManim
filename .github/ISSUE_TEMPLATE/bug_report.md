@@ -15,6 +15,7 @@ Please provide a minimal reproducible example (MRE) script using EasyManim:
 ```python
 from easymanim import Scene
 
+
 class BugRepro(Scene):
     def build(self):
         # Your code here

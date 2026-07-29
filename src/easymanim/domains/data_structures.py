@@ -32,10 +32,18 @@ def stack_element(
 
     group = scene.adapter.make_group([c.raw for c in items])
     return StackElement(
-        scene=scene, raw=group, kind="stack", name=name,
-        items=items, values=list(values),
-        metadata={"cell_size": cell_size, "gap": gap,
-                  "base_pos": list(base_pos), "gap_vector": [0, step, 0]},
+        scene=scene,
+        raw=group,
+        kind="stack",
+        name=name,
+        items=items,
+        values=list(values),
+        metadata={
+            "cell_size": cell_size,
+            "gap": gap,
+            "base_pos": list(base_pos),
+            "gap_vector": [0, step, 0],
+        },
     )
 
 
@@ -53,8 +61,14 @@ def queue_element(
 
     arr = array_element(scene, list(values), cell_size=cell_size, gap=gap, name=name)
     return QueueElement(
-        scene=scene, raw=arr.raw, kind="queue", name=name,
-        parts=arr.parts, items=arr.items, values=arr.values, metadata=arr.metadata,
+        scene=scene,
+        raw=arr.raw,
+        kind="queue",
+        name=name,
+        parts=arr.parts,
+        items=arr.items,
+        values=arr.values,
+        metadata=arr.metadata,
     )
 
 
@@ -82,10 +96,10 @@ def triangle_element(
 ) -> TriangleElement:
     """Renders a triangle of text elements (e.g., Pascal's Triangle)."""
     resolved_color = scene.theme.colors.resolve(color)
-    
+
     parts = {}
     row_mobs = []
-    
+
     # We will build it manually using adapter's group, text, and place/arrange
     for r, row_data in enumerate(data):
         cell_mobs = []
@@ -95,7 +109,7 @@ def triangle_element(
             cell_raw = scene.adapter.make_text(str(val), style={"color": resolved_color})
             cell_mobs.append(cell_raw)
             parts[f"({r},{i})"] = cell_raw
-            
+
         row_raw = scene.adapter.make_group(cell_mobs)
         scene.adapter.arrange(row_raw, direction="row", gap=cell_buff)
         row_mobs.append(row_raw)
@@ -110,16 +124,18 @@ def triangle_element(
         for i, val in enumerate(row_data):
             # The part text is under parts[f"({r},{i})"]
             entry = parts[f"({r},{i})"]
-            child = Element(raw=entry, kind="triangle.cell", name=f"({r},{i})", parts={"text": entry})
+            child = Element(
+                raw=entry, kind="triangle.cell", name=f"({r},{i})", parts={"text": entry}
+            )
             grid_items[(r, i)] = child
             grid_values[(r, i)] = val
-            
+
     return TriangleElement(
         scene=scene,
-        raw=triangle_raw, 
-        kind="triangle", 
-        name=name, 
+        raw=triangle_raw,
+        kind="triangle",
+        name=name,
         parts=parts,
         items=grid_items,
-        values=grid_values
+        values=grid_values,
     )

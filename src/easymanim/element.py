@@ -39,12 +39,18 @@ class Element(Generic[RawT]):
 
         try:
             raw_part = self.raw[key]  # type: ignore[index]
-        except (IndexError, KeyError, TypeError) as exc:  # pragma: no cover - depends on Manim internals.
+        except (
+            IndexError,
+            KeyError,
+            TypeError,
+        ) as exc:  # pragma: no cover - depends on Manim internals.
             raise UnknownElementError(
                 f"Element {self.label!r} does not expose index {key!r}.",
                 hint="Use a named part, a child element, or the raw Manim mobject.",
             ) from exc
-        return Element(raw=raw_part, kind=f"{self.kind}.part", name=str(key), metadata={"parent": self})
+        return Element(
+            raw=raw_part, kind=f"{self.kind}.part", name=str(key), metadata={"parent": self}
+        )
 
     @property
     def label(self) -> str:
@@ -53,10 +59,15 @@ class Element(Generic[RawT]):
     # -- anchors ----------------------------------------------------------
     #: Where on the bounding box each name points.
     _ANCHORS = {
-        "center": (0, 0), "top": (0, 1), "bottom": (0, -1),
-        "left": (-1, 0), "right": (1, 0),
-        "top_left": (-1, 1), "top_right": (1, 1),
-        "bottom_left": (-1, -1), "bottom_right": (1, -1),
+        "center": (0, 0),
+        "top": (0, 1),
+        "bottom": (0, -1),
+        "left": (-1, 0),
+        "right": (1, 0),
+        "top_left": (-1, 1),
+        "top_right": (1, 1),
+        "bottom_left": (-1, -1),
+        "bottom_right": (1, -1),
     }
 
     def at(self, anchor: str = "center") -> tuple[float, float]:
@@ -85,8 +96,10 @@ class Element(Generic[RawT]):
     @property
     def size(self) -> tuple[float, float]:
         """``(width, height)`` in scene units."""
-        return (float(getattr(self.raw, "width", 0.0) or 0.0),
-                float(getattr(self.raw, "height", 0.0) or 0.0))
+        return (
+            float(getattr(self.raw, "width", 0.0) or 0.0),
+            float(getattr(self.raw, "height", 0.0) or 0.0),
+        )
 
     def part(self, key: str, *, required: bool = True) -> Element[Any]:
         if key in self.parts:
@@ -148,4 +161,3 @@ def as_element(value: Any, *, kind: str = "mobject", name: str | None = None) ->
         return Element(raw=value, kind=kind, name=name, children=children)
 
     return Element(raw=value, kind=kind, name=name)
-

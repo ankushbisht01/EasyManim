@@ -18,4 +18,3 @@ class BeatAndTheme(Scene):
         with self.beat("emphasize result"):
             self.highlight(eq.part(r"c^2"), color="success")
             self.focus(eq)
-

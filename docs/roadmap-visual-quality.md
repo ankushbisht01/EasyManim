@@ -65,8 +65,8 @@ last migration):
    `panel` measures its label and grows to fit plus padding:
 
    ```python
-   self.panel(text="The Skeptic", sub="believes nothing", pad="md")   # no w, h
-   box = self.frame(child, pad="sm", stroke="accent")                 # wrap anything
+   self.panel(text="The Skeptic", sub="believes nothing", pad="md")  # no w, h
+   box = self.frame(child, pad="sm", stroke="accent")  # wrap anything
    ```
 
    A box can never be smaller than what it holds. Overflow becomes structurally
@@ -82,7 +82,8 @@ last migration):
        self.label("Homework", size="note", color="warning"),
        self.math(r"\frac{n}{n^2+1} \to 0"),
        self.math(r"\text{find } \varepsilon \text{ that kills } 0,1,0,2,\ldots"),
-       gap="sm", align="center",
+       gap="sm",
+       align="center",
    )
    self.show(panel, at="center")
    ```
@@ -130,7 +131,7 @@ scene-level `arrow()` default width (3.0) is routinely overridden ad hoc (2.0,
    ```python
    @dataclass(frozen=True)
    class ArrowStyle:
-       tip_length: float = 0.22     # fixed, not a ratio of arrow length
+       tip_length: float = 0.22  # fixed, not a ratio of arrow length
        stroke_width: float = 3.0
        buff: float = 0.1
    ```
@@ -224,7 +225,7 @@ it. Two consequences map straight to reviewer notes:
 
   ```python
   with self.beat(say="The Skeptic names any tolerance you like."):
-      self.show(band)          # on screen for exactly that sentence
+      self.show(band)  # on screen for exactly that sentence
   ```
 
 - **A managed caption region**: one transient line at a time, auto-cleared —

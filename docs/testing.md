@@ -57,20 +57,22 @@ from easymanim.registry import registry
 # Declare the module name to organize control data
 __module_test__ = "components"
 
+
 class MockScene(Scene):
     @property
     def manim(self):
         # returns the raw manim scene provided by the decorator
         return scene
 
+
 @frames_comparison(last_frame=True)
 def test_array_element(scene):
     es_scene = MockScene()
-    
+
     # Resolve and invoke the element from the registry
     array_factory = registry.resolve("elements", "array")
     arr = array_factory(es_scene, [1, 2, 3])
-    
+
     # Add the raw Manim Mobject to the scene
     scene.add(arr.raw)
 ```

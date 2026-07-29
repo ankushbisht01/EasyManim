@@ -8,6 +8,15 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Any, ClassVar
 
+from .adapter import AnimationOptions, ManimAdapter, default_adapter
+from .adapters.dry_run import DryRunAdapter
+from .element import Element, as_element
+from .errors import EasyManimError, LayoutConflictError, ManimAdapterError
+from .layout import Layout
+from .registry import registry
+from .stage import Stage
+from .theme import Theme
+
 _MATH_SPAN = re.compile(r"(\$[^$]*\$)")
 
 
@@ -26,14 +35,6 @@ def _latex_safe(text: str) -> str:
             out.append(segment.replace("<", r"\textless{}").replace(">", r"\textgreater{}"))
     return "".join(out)
 
-from .adapter import AnimationOptions, ManimAdapter, default_adapter
-from .adapters.dry_run import DryRunAdapter
-from .element import Element, as_element
-from .errors import EasyManimError, LayoutConflictError, ManimAdapterError
-from .layout import Layout
-from .registry import registry
-from .stage import Stage
-from .theme import Theme
 
 try:  # pragma: no cover - environment-dependent import.
     from manim import MovingCameraScene as _ManimSceneBase
@@ -77,8 +78,9 @@ class Beat:
             self.show(band)      # on screen for exactly that sentence
     """
 
-    def __init__(self, scene: Scene, label: str | None = None, *,
-                 say: str | None = None, **defaults: Any) -> None:
+    def __init__(
+        self, scene: Scene, label: str | None = None, *, say: str | None = None, **defaults: Any
+    ) -> None:
         self.scene = scene
         self.label = label
         self.say = say
@@ -165,6 +167,7 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
             raise
         except Exception as exc:
             import os
+
             if os.environ.get("EASYMANIM_DEBUG") == "1":
                 raise
             raise EasyManimError(
@@ -345,7 +348,9 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
             buff=resolved_buff,
         )
         if hasattr(self.adapter, "fit_to_frame") and not element.metadata.get("no_fit"):
-            self.adapter.fit_to_frame(element.raw, self.theme.canvas.frame_width, self.theme.canvas.frame_height)
+            self.adapter.fit_to_frame(
+                element.raw, self.theme.canvas.frame_width, self.theme.canvas.frame_height
+            )
 
     def _resolve_style(self, style: Mapping[str, Any]) -> dict[str, Any]:
         """Resolve theme color names (e.g. ``color="muted"``) to hex values."""
@@ -370,11 +375,15 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
         # default; a call can still override either knob locally.
         style["tracking"] = self.theme.type.tracking if tracking is None else tracking
         style["leading"] = self.theme.type.leading if leading is None else leading
-        raw = self.adapter.make_text(text, self._resolve_style({"color": self.theme.colors.text, **style}))
+        raw = self.adapter.make_text(
+            text, self._resolve_style({"color": self.theme.colors.text, **style})
+        )
         return self._wrap(raw, kind="text", name=name, metadata={"text": text})
 
     def rich(self, text: str, *, name: str | None = None, **style: Any) -> Element[Any]:
-        raw = self.adapter.make_rich_text(_latex_safe(text), self._resolve_style({"color": self.theme.colors.text, **style}))
+        raw = self.adapter.make_rich_text(
+            _latex_safe(text), self._resolve_style({"color": self.theme.colors.text, **style})
+        )
         return self._wrap(raw, kind="rich", name=name, metadata={"tex": text})
 
     # -- geometry verbs: intent-first shapes that resolve theme color names ---
@@ -421,8 +430,7 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
             self._place_aligned(element, at, align)
         return element
 
-    def _place_aligned(self, element: Element[Any], at: tuple[float, float],
-                       align: str) -> None:
+    def _place_aligned(self, element: Element[Any], at: tuple[float, float], align: str) -> None:
         """Place ``element`` so that ``align`` edge sits on ``at``."""
         if align == "center":
             self.adapter.place(element.raw, at=at)
@@ -477,8 +485,9 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
         radius: float = 0.08,
         name: str | None = None,
     ) -> Element[Any]:
-        raw = self.adapter.make_dot(self._point(at), radius=radius,
-                                    color=self.theme.colors.resolve(color))
+        raw = self.adapter.make_dot(
+            self._point(at), radius=radius, color=self.theme.colors.resolve(color)
+        )
         return self._wrap(raw, kind="dot", name=name)
 
     def line(
@@ -490,8 +499,12 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
         width: float = 2.0,
         name: str | None = None,
     ) -> Element[Any]:
-        raw = self.adapter.make_line(self._point(start), self._point(end),
-                                     color=self.theme.colors.resolve(color), width=width)
+        raw = self.adapter.make_line(
+            self._point(start),
+            self._point(end),
+            color=self.theme.colors.resolve(color),
+            width=width,
+        )
         return self._wrap(raw, kind="line", name=name)
 
     def arrow(
@@ -513,7 +526,8 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
         """
         style = self.theme.arrows
         raw = self.adapter.make_arrow(
-            self._point(start), self._point(end),
+            self._point(start),
+            self._point(end),
             buff=style.buff if buff is None else buff,
             color=self.theme.colors.resolve(color),
             width=style.stroke_width if width is None else width,
@@ -559,12 +573,16 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
         if parts:
             isolate_list.extend(value for value in parts.values() if value not in isolate_list)
         if colors:
-            isolate_list.extend(key for key in colors.keys() if key not in isolate_list)
+            isolate_list.extend(key for key in colors if key not in isolate_list)
             resolved_colors = {k: self.theme.colors.resolve(v) for k, v in colors.items()}
             style["tex_to_color_map"] = {**style.get("tex_to_color_map", {}), **resolved_colors}
 
-        raw = self.adapter.make_math(tex, self._resolve_style({"color": self.theme.colors.text, **style}), isolate_list)
-        extracted = self.adapter.extract_tex_parts(raw, parts or {part: part for part in isolate_list})
+        raw = self.adapter.make_math(
+            tex, self._resolve_style({"color": self.theme.colors.text, **style}), isolate_list
+        )
+        extracted = self.adapter.extract_tex_parts(
+            raw, parts or {part: part for part in isolate_list}
+        )
         return self._wrap(raw, kind="math", name=name, parts=extracted, metadata={"tex": tex})
 
     def group(
@@ -635,7 +653,7 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
             total_h = sum(h for _, h in sizes) + g * max(0, len(sizes) - 1)
             total_w = max((w for w, _ in sizes), default=0.0)
             y = cy + total_h / 2
-            for el, (w, h) in zip(normalized, sizes):
+            for el, (w, h) in zip(normalized, sizes, strict=False):
                 if align == "left":
                     x = cx - total_w / 2 + w / 2
                 elif align == "right":
@@ -654,7 +672,7 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
             total_w = sum(w for w, _ in sizes) + g * max(0, len(sizes) - 1)
             total_h = max((h for _, h in sizes), default=0.0)
             x = cx - total_w / 2
-            for el, (w, h) in zip(normalized, sizes):
+            for el, (w, h) in zip(normalized, sizes, strict=False):
                 if align == "top":
                     yy = cy + total_h / 2 - h / 2
                 elif align == "bottom":
@@ -672,13 +690,15 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
 
         raw = self.adapter.make_group(el.raw for el in normalized)
         container = self._wrap(raw, kind=direction, name=name, children=normalized)
-        container.metadata.update({
-            "center": (cx, cy),
-            "box_size": box_size,
-            "layout": direction,
-            "gap": g,
-            "align": align,
-        })
+        container.metadata.update(
+            {
+                "center": (cx, cy),
+                "box_size": box_size,
+                "layout": direction,
+                "gap": g,
+                "align": align,
+            }
+        )
         return container
 
     # -- measurable geometry: quality that fails a check, not an eyeball ------
@@ -713,7 +733,7 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
             raise LayoutOverflowError(
                 f"{len(issues)} layout issue(s) on stage:\n  {listing}",
                 hint="Omit width/height to auto-size a panel, or use column()/row() "
-                     "to let the layout place children.",
+                "to let the layout place children.",
             )
 
     def show(
@@ -763,12 +783,17 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
             effective_stagger = self.theme.timing.stagger
 
         opts = self._animation_options(
-            _action, run_time=run_time, duration=duration, easing=easing,
+            _action,
+            run_time=run_time,
+            duration=duration,
+            easing=easing,
             stagger=effective_stagger,
         )
         animations = []
-        for element, kids in zip(normalized, cascades):
-            self._place(element, at=at, below=below, beside=beside, align=align, offset=offset, buff=buff)
+        for element, kids in zip(normalized, cascades, strict=False):
+            self._place(
+                element, at=at, below=below, beside=beside, align=align, offset=offset, buff=buff
+            )
             if kids:
                 for kid in kids:
                     animations.append(self.adapter.show_animation(kid.raw, transition, opts))
@@ -777,7 +802,9 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
 
         self.adapter.play(self.manim, animations, opts)
         self._stage.add(*normalized)
-        self._record(_action, ", ".join(self._snippet(element) for element in normalized), opts.run_time)
+        self._record(
+            _action, ", ".join(self._snippet(element) for element in normalized), opts.run_time
+        )
         return normalized[0] if len(normalized) == 1 else tuple(normalized)
 
     def write(self, *elements: Any, **opts: Any) -> Any:
@@ -815,8 +842,10 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
     ) -> Any:
         """Enter sliding from an edge (``from_``: left/right/top/bottom)."""
         vectors = {
-            "left": (distance, 0.0), "right": (-distance, 0.0),
-            "bottom": (0.0, distance), "top": (0.0, -distance),
+            "left": (distance, 0.0),
+            "right": (-distance, 0.0),
+            "bottom": (0.0, distance),
+            "top": (0.0, -distance),
         }
         if from_ not in vectors:
             raise LayoutConflictError(
@@ -826,14 +855,22 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
         normalized = self._normalize_elements(elements)
         if self._enqueue_or_run(
             "slide_in",
-            lambda: self.slide_in(*normalized, from_=from_, distance=distance,
-                                  run_time=run_time, duration=duration, easing=easing,
-                                  stagger=stagger, **place),
+            lambda: self.slide_in(
+                *normalized,
+                from_=from_,
+                distance=distance,
+                run_time=run_time,
+                duration=duration,
+                easing=easing,
+                stagger=stagger,
+                **place,
+            ),
         ):
             return normalized[0] if len(normalized) == 1 else tuple(normalized)
 
-        opts = self._animation_options("show", run_time=run_time, duration=duration,
-                                       easing=easing, stagger=stagger)
+        opts = self._animation_options(
+            "show", run_time=run_time, duration=duration, easing=easing, stagger=stagger
+        )
         shift = vectors[from_]
         animations = []
         for element in normalized:
@@ -857,13 +894,20 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
         normalized = self._normalize_elements(targets)
         if self._enqueue_or_run(
             "pulse",
-            lambda: self.pulse(*normalized, color=color, scale=scale,
-                               run_time=run_time, duration=duration, easing=easing),
+            lambda: self.pulse(
+                *normalized,
+                color=color,
+                scale=scale,
+                run_time=run_time,
+                duration=duration,
+                easing=easing,
+            ),
         ):
             return normalized[0] if len(normalized) == 1 else tuple(normalized)
 
-        opts = self._animation_options("emphasize", run_time=run_time,
-                                       duration=duration, easing=easing)
+        opts = self._animation_options(
+            "emphasize", run_time=run_time, duration=duration, easing=easing
+        )
         resolved = self.theme.colors.resolve(color) if color is not None else None
         animations = [
             self.adapter.pulse_animation(e.raw, scale=scale, color=resolved, opts=opts)
@@ -893,8 +937,9 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
         if size is not None:
             style["font_size"] = self.theme.type.resolve(size)
         raw = self.adapter.make_counter(value, decimals=decimals, style=style)
-        element = self._wrap(raw, kind="counter", name=name,
-                             metadata={"value": value, "decimals": decimals})
+        element = self._wrap(
+            raw, kind="counter", name=name, metadata={"value": value, "decimals": decimals}
+        )
         if at is not None:
             self.adapter.place(raw, at=at)
         return element
@@ -911,13 +956,13 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
         """Animate a :meth:`counter` from its current value up (or down) to ``value``."""
         if self._enqueue_or_run(
             "count_to",
-            lambda: self.count_to(counter, value, run_time=run_time,
-                                  duration=duration, easing=easing),
+            lambda: self.count_to(
+                counter, value, run_time=run_time, duration=duration, easing=easing
+            ),
         ):
             return counter
 
-        opts = self._animation_options("morph", run_time=run_time,
-                                       duration=duration, easing=easing)
+        opts = self._animation_options("morph", run_time=run_time, duration=duration, easing=easing)
         animation = self.adapter.count_animation(counter.raw, value, opts)
         self.adapter.play(self.manim, [animation], opts)
         counter.metadata["value"] = value
@@ -946,10 +991,14 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
             return normalized[0] if len(normalized) == 1 else tuple(normalized)
 
         opts = self._animation_options("hide", run_time=run_time, duration=duration, easing=easing)
-        animations = [self.adapter.hide_animation(element.raw, transition, opts) for element in normalized]
+        animations = [
+            self.adapter.hide_animation(element.raw, transition, opts) for element in normalized
+        ]
         self.adapter.play(self.manim, animations, opts)
         self._stage.remove(*normalized)
-        self._record("hide", ", ".join(self._snippet(element) for element in normalized), opts.run_time)
+        self._record(
+            "hide", ", ".join(self._snippet(element) for element in normalized), opts.run_time
+        )
         return normalized[0] if len(normalized) == 1 else tuple(normalized)
 
     def morph(
@@ -988,14 +1037,16 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
             )
 
         opts = self._animation_options("morph", run_time=run_time, duration=duration, easing=easing)
-        
+
         if hasattr(element.raw, "get_center") and hasattr(new_element.raw, "move_to"):
             new_element.raw.move_to(element.raw.get_center())
-            
+
         animation = self.adapter.morph_animation(element.raw, new_element.raw, match, opts)
         self.adapter.play(self.manim, [animation], opts)
-        
-        survivor = getattr(self.adapter, "morph_survivor", lambda a, b, m: b)(element.raw, new_element.raw, match)
+
+        survivor = getattr(self.adapter, "morph_survivor", lambda a, b, m: b)(
+            element.raw, new_element.raw, match
+        )
         element.update_raw(survivor, parts=new_element.parts)
         element.metadata.update(new_element.metadata)
         self._stage.add(element)
@@ -1037,10 +1088,13 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
                 color=self.theme.colors.resolve(color),
                 mode=mode,
                 opts=opts,
-            ) for element in normalized
+            )
+            for element in normalized
         ]
         self.adapter.play(self.manim, animations, opts)
-        self._record("highlight", ", ".join(self._snippet(element) for element in normalized), opts.run_time)
+        self._record(
+            "highlight", ", ".join(self._snippet(element) for element in normalized), opts.run_time
+        )
         return normalized[0] if len(normalized) == 1 else tuple(normalized)
 
     def emphasize(
@@ -1072,10 +1126,13 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
                 element.raw,
                 color=self.theme.colors.resolve(color),
                 opts=opts,
-            ) for element in normalized
+            )
+            for element in normalized
         ]
         self.adapter.play(self.manim, animations, opts)
-        self._record("emphasize", ", ".join(self._snippet(element) for element in normalized), opts.run_time)
+        self._record(
+            "emphasize", ", ".join(self._snippet(element) for element in normalized), opts.run_time
+        )
         return normalized[0] if len(normalized) == 1 else tuple(normalized)
 
     def reset(self, *targets: Any, **opts: Any) -> Any:
@@ -1094,16 +1151,28 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
         return self.show(target, stagger=stagger, **opts)
 
     # -- motion primitives: the shared verbs data-structure ops compose from --
-    def swap_slots(self, a: Element[Any], b: Element[Any], *,
-                   run_time: float | None = None, easing: str | None = None) -> None:
+    def swap_slots(
+        self,
+        a: Element[Any],
+        b: Element[Any],
+        *,
+        run_time: float | None = None,
+        easing: str | None = None,
+    ) -> None:
         """Two elements exchange positions along arcs."""
         opts = self._animation_options("morph", run_time=run_time, easing=easing)
         anims = self.adapter.swap_animations(a.raw, b.raw, opts)
         self.adapter.play(self.manim, anims, opts)
         self._record("swap", f"{self._snippet(a)} <-> {self._snippet(b)}", opts.run_time)
 
-    def open_gap(self, elements: Any, vector: Any, *,
-                 run_time: float | None = None, easing: str | None = None) -> None:
+    def open_gap(
+        self,
+        elements: Any,
+        vector: Any,
+        *,
+        run_time: float | None = None,
+        easing: str | None = None,
+    ) -> None:
         """Shift one or more elements by ``vector`` (to make or close room)."""
         targets = elements if isinstance(elements, (list, tuple)) else [elements]
         opts = self._animation_options("show", run_time=run_time, easing=easing)
@@ -1112,8 +1181,14 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
             self.adapter.play(self.manim, anims, opts)
         self._record("shift", f"{len(anims)} element(s)", opts.run_time)
 
-    def relabel(self, element: Element[Any], text: Any, *,
-                run_time: float | None = None, easing: str | None = None) -> Element[Any]:
+    def relabel(
+        self,
+        element: Element[Any],
+        text: Any,
+        *,
+        run_time: float | None = None,
+        easing: str | None = None,
+    ) -> Element[Any]:
         """Morph an element's text to a new value in place."""
         opts = self._animation_options("morph", run_time=run_time, easing=easing)
         anim = self.adapter.relabel_animation(element.raw, str(text), self.theme.colors.text, opts)
@@ -1122,10 +1197,17 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
         self._record("relabel", str(text), opts.run_time)
         return element
 
-    def connect(self, source: Element[Any], target: Element[Any], *,
-                color: str = "muted", width: float | None = None,
-                buff: float | None = None, tip_length: float | None = None,
-                name: str | None = None) -> Element[Any]:
+    def connect(
+        self,
+        source: Element[Any],
+        target: Element[Any],
+        *,
+        color: str = "muted",
+        width: float | None = None,
+        buff: float | None = None,
+        tip_length: float | None = None,
+        name: str | None = None,
+    ) -> Element[Any]:
         """The primary join: an arrow anchored to two elements' boundaries.
 
         Shares ``theme.arrows`` — and the very same constructor — with
@@ -1135,33 +1217,49 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
         """
         style = self.theme.arrows
         raw = self.adapter.make_connector(
-            source.raw, target.raw,
+            source.raw,
+            target.raw,
             color=self.theme.colors.resolve(color),
             width=style.stroke_width if width is None else width,
             buff=style.buff if buff is None else buff,
             tip_length=style.tip_length if tip_length is None else tip_length,
         )
-        return self._wrap(raw, kind="connector", name=name,
-                          metadata={"source": source, "target": target})
+        return self._wrap(
+            raw, kind="connector", name=name, metadata={"source": source, "target": target}
+        )
 
     # -- linear-algebra verbs -----------------------------------------------
-    def plane(self, *, x_range: Sequence[float] = (-8, 8, 1),
-              y_range: Sequence[float] = (-5, 5, 1), name: str | None = "plane") -> Element[Any]:
+    def plane(
+        self,
+        *,
+        x_range: Sequence[float] = (-8, 8, 1),
+        y_range: Sequence[float] = (-5, 5, 1),
+        name: str | None = "plane",
+    ) -> Element[Any]:
         """A coordinate grid that fills the frame (not scaled to fit)."""
         raw = self.adapter.make_number_plane(
-            list(x_range), list(y_range),
-            line_color=self.theme.colors.muted, axis_color=self.theme.colors.text,
+            list(x_range),
+            list(y_range),
+            line_color=self.theme.colors.muted,
+            axis_color=self.theme.colors.text,
         )
         return self._wrap(raw, kind="plane", name=name, metadata={"no_fit": True})
 
-    def basis(self, *, i_color: str = "success", j_color: str = "danger") -> tuple[Element[Any], Element[Any]]:
+    def basis(
+        self, *, i_color: str = "success", j_color: str = "danger"
+    ) -> tuple[Element[Any], Element[Any]]:
         """The two basis vectors i-hat (right) and j-hat (up)."""
         i_hat = self.vector([1, 0], color=i_color, name="i_hat")
         j_hat = self.vector([0, 1], color=j_color, name="j_hat")
         return i_hat, j_hat
 
-    def transform_space(self, matrix: Sequence[Sequence[float]], *elements: Element[Any],
-                        run_time: float = 2.5, easing: str = "camera") -> None:
+    def transform_space(
+        self,
+        matrix: Sequence[Sequence[float]],
+        *elements: Element[Any],
+        run_time: float = 2.5,
+        easing: str = "camera",
+    ) -> None:
         """Warp space (grid + vectors) under a 2x2 matrix.
 
         Vectors keep crisp arrowheads by morphing to their image; the grid and
@@ -1177,7 +1275,8 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
                 x, y = direction[0], direction[1]
                 new_dir = [a * x + b * y, c * x + d * y, 0]
                 new_raw = self.adapter.make_vector(
-                    new_dir, color=el.metadata.get("color", self.theme.colors.accent))
+                    new_dir, color=el.metadata.get("color", self.theme.colors.accent)
+                )
                 anims.append(self.adapter.morph_animation(el.raw, new_raw, "replace", opts))
                 updates.append((el, new_raw, new_dir))
             else:
@@ -1208,9 +1307,14 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
         opts = self._animation_options(
             "emphasize", run_time=run_time, duration=duration, easing=easing
         )
-        animations = [self.adapter.dim_animation(element.raw, amount=amount, opts=opts) for element in normalized]
+        animations = [
+            self.adapter.dim_animation(element.raw, amount=amount, opts=opts)
+            for element in normalized
+        ]
         self.adapter.play(self.manim, animations, opts)
-        self._record("dim", ", ".join(self._snippet(element) for element in normalized), opts.run_time)
+        self._record(
+            "dim", ", ".join(self._snippet(element) for element in normalized), opts.run_time
+        )
         return normalized[0] if len(normalized) == 1 else tuple(normalized)
 
     def dim_except(
@@ -1252,10 +1356,13 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
                 element.raw,
                 margin=self.theme.spacing.md if margin is None else margin,
                 opts=opts,
-            ) for element in normalized
+            )
+            for element in normalized
         ]
         self.adapter.play(self.manim, animations, opts)
-        self._record("focus", ", ".join(self._snippet(element) for element in normalized), opts.run_time)
+        self._record(
+            "focus", ", ".join(self._snippet(element) for element in normalized), opts.run_time
+        )
         return normalized[0] if len(normalized) == 1 else tuple(normalized)
 
     def clear_stage(
@@ -1356,8 +1463,7 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
         if _ManimSceneBase is not object:
             super().wait(duration)
 
-    def beat(self, label: str | None = None, *, say: str | None = None,
-             **defaults: Any) -> Beat:
+    def beat(self, label: str | None = None, *, say: str | None = None, **defaults: Any) -> Beat:
         return Beat(self, label, say=say, **defaults)
 
     @contextmanager
@@ -1378,10 +1484,7 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
         finally:
             if clear:
                 final_keep: tuple[Element[Any] | str, ...]
-                if section_title is None:
-                    final_keep = tuple(keep)
-                else:
-                    final_keep = (*keep, section_title)
+                final_keep = tuple(keep) if section_title is None else (*keep, section_title)
                 self.clear_stage(keep=final_keep)
                 self._current_title = None
 

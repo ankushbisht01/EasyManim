@@ -293,4 +293,3 @@ class Theme:
 
     def describe(self) -> dict[str, Any]:
         return asdict(self)
-

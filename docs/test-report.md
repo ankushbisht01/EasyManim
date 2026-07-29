@@ -58,13 +58,14 @@ camera = getattr(self, "camera", None)
 if camera is not None and hasattr(camera, "background_color"):
     camera.background_color = self.theme.canvas.background
 
+
 # theme_scope(): set + restore the camera background alongside self.theme
 @contextmanager
 def theme_scope(self, theme=None, **updates):
     original = self.theme
     derived = (theme or self.theme).with_(**updates) if updates else (theme or self.theme)
     self.theme = derived
-    self._apply_canvas(derived)          # new helper: sets camera.background_color
+    self._apply_canvas(derived)  # new helper: sets camera.background_color
     try:
         yield derived
     finally:
@@ -100,7 +101,7 @@ def make_code(self, source: str, spec: CodeSpec) -> Any:
     return self.m.Code(
         code_string=source,
         language=spec.language,
-        formatter_style=spec.style,       # was: style=
+        formatter_style=spec.style,  # was: style=
         add_line_numbers=spec.line_numbers,  # was: insert_line_no=
         background=spec.background,
         # font goes in paragraph_config now, not a top-level kwarg
@@ -142,9 +143,9 @@ because it manufactures false confidence.
 def _cmd_check(args):
     scene_cls = _load_scene(Path(args.file), args.scene)
     if args.real:
-        scene = scene_cls()                 # real ManimCE adapter
+        scene = scene_cls()  # real ManimCE adapter
         scene._ensure_easymanim()
-        scene.build()                       # constructs real mobjects, no render
+        scene.build()  # constructs real mobjects, no render
     else:
         scene = scene_cls.dry_run()
         scene.build()
@@ -242,9 +243,11 @@ table renders off the bottom edge.
 ```python
 def _fit_to_frame(self, raw, pad=0.3):
     fw, fh = self.theme.canvas.frame_width, self.theme.canvas.frame_height
-    if raw.width  > fw - 2*pad: raw.scale((fw - 2*pad) / raw.width)
-    if raw.height > fh - 2*pad: raw.scale((fh - 2*pad) / raw.height)
-    raw.shift(... )  # nudge back inside on any overflowing edge
+    if raw.width > fw - 2 * pad:
+        raw.scale((fw - 2 * pad) / raw.width)
+    if raw.height > fh - 2 * pad:
+        raw.scale((fh - 2 * pad) / raw.height)
+    raw.shift(...)  # nudge back inside on any overflowing edge
 ```
 
 Longer term, a real layout pass (see **S3**) should raise `LayoutConflictError` at build time when
@@ -261,8 +264,8 @@ content cannot fit, which is what the design already promises.
 ```python
 def focus_animation(self, scene, raw, *, margin, opts):
     fw, fh = default_frame_width, default_frame_height
-    target_w = max(raw.width + 2*margin, MIN_FOCUS_WIDTH)
-    target_w = max(target_w, (raw.height + 2*margin) * (fw/fh))  # keep aspect, fit height too
+    target_w = max(raw.width + 2 * margin, MIN_FOCUS_WIDTH)
+    target_w = max(target_w, (raw.height + 2 * margin) * (fw / fh))  # keep aspect, fit height too
     return frame.animate(...).move_to(raw).set(width=target_w)
 ```
 
@@ -277,9 +280,10 @@ existing one rather than stack:
 
 ```python
 def title(self, text, **style):
-    element = self._wrap(...); self._place(element, at="top", buff="lg")
+    element = self._wrap(...)
+    self._place(element, at="top", buff="lg")
     if self._current_title is not None:
-        self.morph(self._current_title, element)   # swap, don't stack
+        self.morph(self._current_title, element)  # swap, don't stack
     self._current_title = element
     return element
 ```
@@ -301,7 +305,7 @@ def construct(self):
     except EasyManimError:
         raise
     except Exception as exc:
-        if os.environ.get("EASYMANIM_DEBUG"):     # real, documented escape hatch
+        if os.environ.get("EASYMANIM_DEBUG"):  # real, documented escape hatch
             raise
         raise EasyManimError(
             f"{type(exc).__name__} while building {type(self).__name__}: {exc}",  # keep the message
@@ -322,8 +326,10 @@ violates the "Manim always reachable" principle.
 (e.g. `swap()` or `substitute()`), or detect the Manim call shape and delegate cleanly:
 
 ```python
-def swap(self, old, new, **opts):        # new public name, no collision
+def swap(self, old, new, **opts):  # new public name, no collision
     return self.morph(old, new, **opts)
+
+
 # leave manim.Scene.replace untouched
 ```
 

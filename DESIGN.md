@@ -100,6 +100,7 @@ Responsibilities:
 ```python
 from easymanim import Scene
 
+
 class SumFormula(Scene):
     def build(self):
         title = self.title("Sum of the first n integers")
@@ -165,6 +166,7 @@ Why it earns its place: users already think in moments: "introduce the variable"
 
 ```python
 from easymanim import Theme
+
 
 class AlgoScene(Scene):
     theme = Theme.light().with_(
@@ -241,6 +243,7 @@ Raw Manim:
 ```python
 from manim import *
 
+
 class QuadraticFormula(Scene):
     def build(self):
         title = Text("Quadratic formula").to_edge(UP)
@@ -251,9 +254,7 @@ class QuadraticFormula(Scene):
             "=",
             "{b^2 \\over 4a^2} - {c \\over a}",
         )
-        line4 = MathTex(
-            "x = {-b \\pm \\sqrt{b^2 - 4ac} \\over 2a}"
-        )
+        line4 = MathTex("x = {-b \\pm \\sqrt{b^2 - 4ac} \\over 2a}")
 
         line1.next_to(title, DOWN, buff=0.7)
         line2.move_to(line1)
@@ -277,6 +278,7 @@ EasyManim:
 
 ```python
 from easymanim import Scene
+
 
 class QuadraticFormula(Scene):
     def build(self):
@@ -308,21 +310,27 @@ Raw Manim:
 ```python
 from manim import *
 
+
 class BinarySearch(Scene):
     def build(self):
         values = [2, 4, 7, 10, 13, 19, 22]
-        cells = VGroup(*[
-            Square(0.75).add(Text(str(v)).scale(0.45))
-            for v in values
-        ]).arrange(RIGHT, buff=0.08)
-        labels = VGroup(*[
-            Text(str(i)).scale(0.3).next_to(cells[i], DOWN, buff=0.15)
-            for i in range(len(values))
-        ])
-        code = Code(
-            code_string="lo = 0\nhi = len(a) - 1\nmid = (lo + hi) // 2",
-            language="python",
-        ).scale(0.55).to_edge(LEFT)
+        cells = VGroup(*[Square(0.75).add(Text(str(v)).scale(0.45)) for v in values]).arrange(
+            RIGHT, buff=0.08
+        )
+        labels = VGroup(
+            *[
+                Text(str(i)).scale(0.3).next_to(cells[i], DOWN, buff=0.15)
+                for i in range(len(values))
+            ]
+        )
+        code = (
+            Code(
+                code_string="lo = 0\nhi = len(a) - 1\nmid = (lo + hi) // 2",
+                language="python",
+            )
+            .scale(0.55)
+            .to_edge(LEFT)
+        )
 
         cells.to_edge(RIGHT).shift(UP * 0.3)
         labels.to_edge(RIGHT).shift(UP * 0.3)
@@ -338,6 +346,7 @@ EasyManim:
 
 ```python
 from easymanim import Scene
+
 
 class BinarySearch(Scene):
     def build(self):
@@ -370,6 +379,7 @@ Raw Manim:
 
 ```python
 from manim import *
+
 
 class SalesChart(Scene):
     def build(self):
@@ -405,6 +415,7 @@ EasyManim:
 ```python
 from easymanim import Scene
 
+
 class SalesChart(Scene):
     def build(self):
         chart = self.bar_chart(
@@ -427,6 +438,7 @@ Raw Manim:
 
 ```python
 from manim import *
+
 
 class CacheExplainer(Scene):
     def build(self):
@@ -452,6 +464,7 @@ EasyManim:
 
 ```python
 from easymanim import Scene
+
 
 class CacheExplainer(Scene):
     def build(self):
@@ -727,6 +740,7 @@ Extensions are plain Python packages that register factories, actions, themes, a
 from easymanim import Element, element
 from manim import VGroup, Circle, Text
 
+
 @element("state")
 def state_node(scene, name: str, *, accepting: bool = False, **style) -> Element:
     ring = Circle(radius=0.5)
@@ -752,6 +766,7 @@ self.show(q0)
 from easymanim import action
 from manim import Flash
 
+
 @action("pulse")
 def pulse(scene, target, *, color="accent", **opts):
     color = scene.theme.colors.resolve(color)
@@ -768,6 +783,7 @@ self.pulse(node)
 
 ```python
 from easymanim import Theme, theme
+
 
 @theme("paper")
 def paper_theme() -> Theme:
@@ -790,6 +806,7 @@ Templates are reusable scene skeletons, not config files.
 
 ```python
 from easymanim import template
+
 
 @template("claim-proof-example")
 def claim_proof_example(scene, claim, proof_steps, example):
@@ -899,11 +916,23 @@ Rejected alternative: "advanced mode" requiring users to subclass a different ba
 
 ```python
 class EasyManimError(Exception): ...
+
+
 class UnknownElementError(EasyManimError): ...
+
+
 class ElementNotOnStageError(EasyManimError): ...
+
+
 class LayoutConflictError(EasyManimError): ...
+
+
 class EquationMatchError(EasyManimError): ...
+
+
 class PluginRegistrationError(EasyManimError): ...
+
+
 class ManimAdapterError(EasyManimError): ...
 ```
 
@@ -1229,6 +1258,7 @@ This should be the first example because it sells the framework without pretendi
 
 ```python
 from easymanim import Scene
+
 
 class WhyBinarySearchIsFast(Scene):
     def build(self):

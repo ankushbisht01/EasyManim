@@ -11,6 +11,7 @@ from easymanim.errors import LayoutConflictError, LayoutOverflowError
 
 # == A. content-aware box model ===========================================
 
+
 def test_panel_auto_sizes_to_its_text():
     scene = Scene.dry_run()
     p = scene.panel(text="The Skeptic", sub="believes nothing")
@@ -124,6 +125,7 @@ def test_a_label_inside_its_panel_is_not_a_collision():
 
 # == B. one connector, absolute tip geometry ==============================
 
+
 def test_theme_carries_an_arrow_style():
     t = Theme.dark()
     assert t.arrows.tip_length > 0 and t.arrows.stroke_width > 0
@@ -159,6 +161,7 @@ def test_arrow_style_is_overridable_through_the_theme():
 
 
 # == C. type system + deterministic fonts =================================
+
 
 def test_type_scale_has_tracking_and_leading():
     t = Theme.dark()
@@ -209,6 +212,7 @@ def test_missing_font_warns_only_once(recwarn):
 
 # == D. motion vocabulary =================================================
 
+
 def test_showing_a_column_cascades_its_children():
     scene = Scene.dry_run()
     col = scene.column(scene.label("a"), scene.label("b"), scene.label("c"))
@@ -254,6 +258,7 @@ def test_counter_and_count_to_update_the_value():
 
 
 # == E. narration timeline ================================================
+
 
 def test_beat_say_records_a_cue():
     class S(Scene):

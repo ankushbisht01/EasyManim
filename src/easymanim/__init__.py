@@ -45,6 +45,8 @@ __all__ = [
     "UnknownElementError",
     "action",
     "as_element",
+    "components",
+    "domains",
     "element",
     "template",
     "theme",

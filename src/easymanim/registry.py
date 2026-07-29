@@ -22,7 +22,8 @@ class Registry:
 
     def register(self, bucket: str, name: str, fn: Callable[..., Any]) -> Callable[..., Any]:
         import re
-        if not re.match(r'^[\w][\w-]*$', name):
+
+        if not re.match(r"^[\w][\w-]*$", name):
             raise PluginRegistrationError(
                 f"Invalid {bucket} name: {name!r}",
                 hint="Use a Python identifier, or a hyphenated entry-point name for templates.",
@@ -102,4 +103,3 @@ def template(name: str) -> Callable[[F], F]:
         return fn
 
     return decorator
-

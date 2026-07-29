@@ -40,4 +40,3 @@ class Stage:
             if (item.id if isinstance(item, Element) else item) is not None
         }
         return [element for key, element in self._items.items() if key not in keep_ids]
-

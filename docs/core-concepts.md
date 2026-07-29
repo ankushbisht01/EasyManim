@@ -10,6 +10,7 @@ When you build an animation, you subclass `easymanim.Scene` and implement the `b
 ```python
 from easymanim import Scene
 
+
 class MyAnimation(Scene):
     def build(self):
         # Your declarative animation steps go here
@@ -30,7 +31,7 @@ self.highlight(eq.part("E"), color="accent")
 
 **Returned Elements**: Animation actions now return the normalized element or tuple of elements, allowing for inline assignment:
 ```python
-circ = self.show(self.circle()) # Shows and binds the circle
+circ = self.show(self.circle())  # Shows and binds the circle
 ```
 
 **Mobject Interoperability**: If you pass a native Manim `Mobject` to an action like `show()`, EasyManim automatically wraps it into a tracked `Element`, meaning you don't need manual glue code to track external geometry.

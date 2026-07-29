@@ -10,15 +10,14 @@ from ..scene import Scene
 
 @element("matrix")
 def matrix_element(
-    scene: Scene,
-    matrix: Sequence[Sequence[Any]],
-    *,
-    name: str | None = None
+    scene: Scene, matrix: Sequence[Sequence[Any]], *, name: str | None = None
 ) -> Element[Any]:
     """Draws a 2D Matrix."""
     # We will use the adapter's matrix
-    m_matrix = scene.adapter.make_matrix(matrix=list(list(r) for r in matrix), text_color=scene.theme.colors.text)
-    
+    m_matrix = scene.adapter.make_matrix(
+        matrix=list(list(r) for r in matrix), text_color=scene.theme.colors.text
+    )
+
     parts = {}
     if hasattr(m_matrix, "get_entries"):
         for r, row in enumerate(matrix):
@@ -26,29 +25,34 @@ def matrix_element(
                 # Manim stores entries flattened in a VGroup
                 entry = m_matrix.get_entries()[r * len(row) + c]
                 parts[f"[{r}][{c}]"] = entry
-                
+
     if hasattr(m_matrix, "get_brackets"):
         parts["brackets"] = m_matrix.get_brackets()
-    
+
     from .sequences import GridElement
+
     grid_items = {}
     grid_values = {}
-    
+
     if hasattr(m_matrix, "get_entries"):
         for r, row in enumerate(matrix):
             for c, val in enumerate(row):
                 entry = m_matrix.get_entries()[r * len(row) + c]
-                child = Element(raw=entry, kind="matrix.cell", name=f"[{r}][{c}]", parts={"text": entry})
+                child = Element(
+                    raw=entry, kind="matrix.cell", name=f"[{r}][{c}]", parts={"text": entry}
+                )
                 grid_items[(r, c)] = child
                 grid_values[(r, c)] = val
     else:
         for r, row in enumerate(matrix):
             for c, val in enumerate(row):
                 entry = scene.adapter.make_text(str(val), {"color": scene.theme.colors.text})
-                child = Element(raw=entry, kind="matrix.cell", name=f"[{r}][{c}]", parts={"text": entry})
+                child = Element(
+                    raw=entry, kind="matrix.cell", name=f"[{r}][{c}]", parts={"text": entry}
+                )
                 grid_items[(r, c)] = child
                 grid_values[(r, c)] = val
-                
+
     return GridElement(
         scene=scene,
         raw=m_matrix,
@@ -56,8 +60,9 @@ def matrix_element(
         name=name,
         parts=parts,
         items=grid_items,
-        values=grid_values
+        values=grid_values,
     )
+
 
 @element("vector")
 def vector_element(
@@ -66,7 +71,7 @@ def vector_element(
     *,
     label: str | None = None,
     color: str | None = None,
-    name: str | None = None
+    name: str | None = None,
 ) -> Element[Any]:
     """Draws a vector arrow."""
     vec_color = scene.theme.colors.resolve(color) if color else scene.theme.colors.accent
@@ -90,24 +95,21 @@ def vector_element(
         metadata={"direction": [float(direction[0]), float(direction[1]), 0.0], "color": vec_color},
     )
 
+
 @element("vector_plane")
 def vector_plane_element(
     scene: Scene,
     *,
     x_range: Sequence[float] = (-5, 5, 1),
     y_range: Sequence[float] = (-5, 5, 1),
-    name: str | None = None
+    name: str | None = None,
 ) -> Element[Any]:
     """Draws a 2D coordinate plane."""
     plane = scene.adapter.make_number_plane(
         x_range=list(x_range),
         y_range=list(y_range),
         line_color=scene.theme.colors.muted,
-        axis_color=scene.theme.colors.text
+        axis_color=scene.theme.colors.text,
     )
-    
-    return Element(
-        raw=plane,
-        kind="vector_plane",
-        name=name
-    )
+
+    return Element(raw=plane, kind="vector_plane", name=name)

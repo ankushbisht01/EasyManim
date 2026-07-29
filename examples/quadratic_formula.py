@@ -22,4 +22,3 @@ class QuadraticFormula(Scene):
         self.highlight(eq, mode="box")
         self.morph(eq, r"x = {-b \pm \sqrt{b^2 - 4ac} \over 2a}", match="tex")
         self.highlight(eq, color="success")
-

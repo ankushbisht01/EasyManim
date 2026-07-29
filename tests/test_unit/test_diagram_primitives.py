@@ -6,6 +6,7 @@ from easymanim.errors import LayoutConflictError, UnknownElementError
 
 # -- panel -----------------------------------------------------------------
 
+
 def test_panel_exposes_box_and_labels():
     scene = Scene.dry_run()
     p = scene.panel(3.0, 1.2, at=(0, 0), text="CPU", sub="16 cores")
@@ -20,6 +21,7 @@ def test_panel_without_text_is_just_a_box():
 
 
 # -- layers ----------------------------------------------------------------
+
 
 def test_layers_are_returned_bottom_up():
     scene = Scene.dry_run()
@@ -37,6 +39,7 @@ def test_layers_accept_per_layer_colour():
 
 
 # -- units -----------------------------------------------------------------
+
 
 @pytest.mark.parametrize("count,cols", [(16, 8), (5, 3), (1, 4), (12, 12)])
 def test_units_makes_one_cell_per_item(count, cols):
@@ -56,6 +59,7 @@ def test_units_children_are_sliceable_for_partial_emphasis():
 
 # -- meter -----------------------------------------------------------------
 
+
 def test_meter_fills_all_slots_by_default():
     scene = Scene.dry_run()
     m = scene.meter(6)
@@ -69,11 +73,12 @@ def test_meter_can_be_partially_filled_and_indexed():
     assert len(m.children) == 3
     assert m["frame"] is not None
     assert m["2"].kind == "rect"
-    with pytest.raises(Exception):
+    with pytest.raises((KeyError, IndexError)):
         m["3"]
 
 
 # -- terminal --------------------------------------------------------------
+
 
 def test_terminal_lines_are_addressable_by_index():
     scene = Scene.dry_run()
@@ -91,6 +96,7 @@ def test_terminal_plain_strings_default_to_text_colour():
 
 # -- comparison ------------------------------------------------------------
 
+
 def test_comparison_builds_a_row_per_criterion():
     scene = Scene.dry_run()
     c = scene.comparison([("speed", 0.4, 0.9), ("power", 0.8, 0.3)])
@@ -100,6 +106,7 @@ def test_comparison_builds_a_row_per_criterion():
 
 
 # -- anchors ---------------------------------------------------------------
+
 
 def test_element_anchors_return_points():
     scene = Scene.dry_run()
@@ -122,6 +129,7 @@ def test_element_reports_size():
 
 
 # -- label: sizes, alignment, mono ----------------------------------------
+
 
 def test_label_accepts_theme_size_tokens():
     scene = Scene.dry_run()
@@ -156,6 +164,7 @@ def test_unknown_alignment_is_rejected():
 
 # -- theme: type scale + pace ---------------------------------------------
 
+
 def test_type_scale_resolves_tokens_and_numbers():
     t = Theme.dark()
     assert t.type.resolve("note") == t.type.note
@@ -178,6 +187,7 @@ def test_pace_defaults_to_no_change():
 
 
 # -- regressions -----------------------------------------------------------
+
 
 def test_cross_out_returns_the_mark_so_it_can_be_hidden():
     """Without a handle the X strands itself on every later beat."""
@@ -211,6 +221,7 @@ def test_travel_makes_one_hop_per_waypoint():
 
 
 # -- latent bugs found while consolidating --------------------------------
+
 
 def test_relabel_survives_the_morph():
     """relabel called Element.with_raw, a method renamed long ago."""
