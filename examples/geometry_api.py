@@ -1,5 +1,7 @@
-from easymanim import Scene
 import manim as M
+
+from easymanim import Scene
+
 
 class GeometryAPI(Scene):
     def build(self):

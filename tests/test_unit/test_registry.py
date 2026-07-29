@@ -1,6 +1,7 @@
 import pytest
+
 from easymanim.registry import registry
-import easymanim.domains # Ensure domains are loaded
+
 
 def test_registry_loading():
     # Try loading an existing component

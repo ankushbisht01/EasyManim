@@ -1,5 +1,6 @@
 from easymanim import Scene
 
+
 class BubbleSort(Scene):
     def build(self):
         self.title("Bubble Sort Algorithm")

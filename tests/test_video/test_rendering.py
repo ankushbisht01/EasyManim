@@ -1,7 +1,5 @@
-import os
 import subprocess
-import pytest
-from pathlib import Path
+
 
 def test_video_rendering(tmp_path):
     # Test that `easy render` successfully renders a video

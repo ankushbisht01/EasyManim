@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from importlib import metadata
 from typing import Any
 
@@ -553,10 +553,7 @@ class ManimCE020Adapter:
         target_aspect = width / height if height > 0 else 1.0
         frame_aspect = frame.width / frame.height if frame.height > 0 else 1.0
         
-        if target_aspect > frame_aspect:
-            target_width = width
-        else:
-            target_width = height * frame_aspect
+        target_width = width if target_aspect > frame_aspect else height * frame_aspect
             
         # Prevent over-zooming (e.g. on small elements like equations)
         min_frame_width = frame.width * 0.4

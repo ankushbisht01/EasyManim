@@ -1,5 +1,6 @@
 from easymanim import Scene
 
+
 class BinaryTree(Scene):
     def build(self):
         self.title("Binary Search Tree")

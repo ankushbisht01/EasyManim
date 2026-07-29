@@ -4,7 +4,6 @@ from easymanim import Scene, Theme
 from easymanim.element import Element
 from easymanim.errors import LayoutConflictError, UnknownElementError
 
-
 # -- panel -----------------------------------------------------------------
 
 def test_panel_exposes_box_and_labels():

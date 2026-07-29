@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+from . import (
+    components,  # Register components
+    domains,  # Register domain modules
+)
 from .element import Element, as_element
 from .errors import (
     EasyManimError,
@@ -19,8 +23,7 @@ from .registry import template as _template
 from .registry import theme as _theme
 from .scene import Beat, NarrationCue, Scene
 from .theme import Theme
-from . import components  # Register components
-from . import domains     # Register domain modules
+
 action = _action
 element = _element
 template = _template

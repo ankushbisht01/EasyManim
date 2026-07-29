@@ -1,10 +1,13 @@
 from __future__ import annotations
 
-import numpy as np
 from typing import Any
-from ..registry import element
+
+import numpy as np
+
 from ..element import Element
+from ..registry import element
 from ..scene import Scene
+
 
 @element("venn_diagram")
 def venn_diagram_element(

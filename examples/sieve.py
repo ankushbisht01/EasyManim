@@ -1,4 +1,5 @@
-from easymanim import Scene, Theme
+from easymanim import Scene
+
 
 class SieveOfEratosthenes(Scene):
     def build(self):

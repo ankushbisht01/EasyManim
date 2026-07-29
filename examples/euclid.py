@@ -1,8 +1,9 @@
-from easymanim import Scene, Theme
-
 # Monkeypatch manim.Code to ignore the buggy 'insert_line_no' argument 
 # from the framework's components.py without modifying the framework itself.
 import manim
+
+from easymanim import Scene
+
 _old_code_init = manim.Code.__init__
 def _new_code_init(self, *args, **kwargs):
     kwargs.pop("insert_line_no", None)

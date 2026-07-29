@@ -1,4 +1,5 @@
-from easymanim import Scene, Theme
+from easymanim import Scene
+
 
 class NeuralNetwork(Scene):
     def build(self):

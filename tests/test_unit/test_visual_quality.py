@@ -7,9 +7,7 @@ D motion vocabulary, E narration timeline.
 import pytest
 
 from easymanim import Scene, Theme
-from easymanim.element import Element
 from easymanim.errors import LayoutConflictError, LayoutOverflowError
-
 
 # == A. content-aware box model ===========================================
 

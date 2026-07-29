@@ -5,9 +5,7 @@ from typing import Any
 from ..element import Element
 from ..registry import element
 from ..scene import Scene
-
-
-from .sequences import GridElement, StackElement, QueueElement
+from .sequences import GridElement, QueueElement, StackElement
 
 
 @element("stack")

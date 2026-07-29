@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 
 
 class Layout:
-    def __init__(self, scene: "Scene") -> None:
+    def __init__(self, scene: Scene) -> None:
         self._scene = scene
 
     def row(self, *elements: Element[Any], gap: str | float = "lg") -> Element[Any]:

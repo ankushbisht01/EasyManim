@@ -1,6 +1,8 @@
 import pytest
+
 from easymanim.element import Element, as_element
 from easymanim.errors import EquationMatchError
+
 
 def test_element_initialization():
     elem = Element(raw="mock", kind="test", name="my_elem")

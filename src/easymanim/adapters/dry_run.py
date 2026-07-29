@@ -69,7 +69,7 @@ class DryRunMobject:
         return self
 
     @property
-    def animate(self) -> "DryRunAnimateBuilder":
+    def animate(self) -> DryRunAnimateBuilder:
         """Stand in for Manim's ``.animate`` so verbs that build animations by
         chaining still run under a dry run instead of raising."""
         return DryRunAnimateBuilder(self)
@@ -137,7 +137,7 @@ class DryRunAnimateBuilder:
         self._target = target
         self._options = options
 
-    def __call__(self, **options: Any) -> "DryRunAnimateBuilder":
+    def __call__(self, **options: Any) -> DryRunAnimateBuilder:
         return DryRunAnimateBuilder(self._target, **options)
 
     def __getattr__(self, name: str) -> Any:

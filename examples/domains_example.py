@@ -1,5 +1,7 @@
-from easymanim import Scene, Theme
 import manim as m
+
+from easymanim import Scene, Theme
+
 
 class DomainExample(Scene):
     def build(self) -> None:

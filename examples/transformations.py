@@ -3,6 +3,7 @@ Tests for high level abstractions.
 """
 from easymanim import Scene
 
+
 class Transformations(Scene):
     def build(self):
         with self.beat("Create plane"):

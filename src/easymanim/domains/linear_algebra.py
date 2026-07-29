@@ -1,9 +1,12 @@
 from __future__ import annotations
 
-from typing import Any, Sequence
-from ..registry import element
+from collections.abc import Sequence
+from typing import Any
+
 from ..element import Element
+from ..registry import element
 from ..scene import Scene
+
 
 @element("matrix")
 def matrix_element(

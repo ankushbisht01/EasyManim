@@ -1,5 +1,6 @@
 from easymanim import Scene
 
+
 class MatrixOps(Scene):
     def build(self):
         with self.section("Universal Operations on Matrices"):

@@ -35,7 +35,6 @@ from .registry import registry
 from .stage import Stage
 from .theme import Theme
 
-
 try:  # pragma: no cover - environment-dependent import.
     from manim import MovingCameraScene as _ManimSceneBase
 except ImportError:  # pragma: no cover - exercised when Manim is not installed.
@@ -78,7 +77,7 @@ class Beat:
             self.show(band)      # on screen for exactly that sentence
     """
 
-    def __init__(self, scene: "Scene", label: str | None = None, *,
+    def __init__(self, scene: Scene, label: str | None = None, *,
                  say: str | None = None, **defaults: Any) -> None:
         self.scene = scene
         self.label = label
@@ -87,7 +86,7 @@ class Beat:
         self._calls: list[tuple[str, Callable[[], Any]]] = []
         self._start_elapsed = 0.0
 
-    def __enter__(self) -> "Beat":
+    def __enter__(self) -> Beat:
         self._start_elapsed = self.scene._elapsed()
         self.scene._push_beat(self)
         return self
@@ -174,7 +173,7 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
             ) from exc
 
     @classmethod
-    def dry_run(cls) -> "Scene":
+    def dry_run(cls) -> Scene:
         scene = cls()
         scene._adapter = DryRunAdapter()
         scene._ensure_easymanim()

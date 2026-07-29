@@ -12,7 +12,8 @@ Adds an ``axes`` component whose verbs read like the math they draw:
 
 from __future__ import annotations
 
-from typing import Any, Callable, Sequence
+from collections.abc import Callable, Sequence
+from typing import Any
 
 from ..element import Element
 from ..registry import element

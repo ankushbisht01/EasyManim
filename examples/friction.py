@@ -1,5 +1,6 @@
 from easymanim import Scene
 
+
 class FrictionTest(Scene):
     def build(self):
         with self.section("Stagger and Emphasize"):

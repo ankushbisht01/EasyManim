@@ -1,5 +1,6 @@
 from easymanim import Scene
 
+
 class QQPlotExplainer(Scene):
     def build(self):
         # 1. Introduction (10s)

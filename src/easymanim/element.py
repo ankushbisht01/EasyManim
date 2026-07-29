@@ -24,10 +24,10 @@ class Element(Generic[RawT]):
     id: str | None = None
     name: str | None = None
     parts: dict[str, Any] = field(default_factory=dict)
-    children: list["Element[Any]"] = field(default_factory=list)
+    children: list[Element[Any]] = field(default_factory=list)
     metadata: dict[str, Any] = field(default_factory=dict)
 
-    def __getitem__(self, key: str | int | slice) -> "Element[Any]":
+    def __getitem__(self, key: str | int | slice) -> Element[Any]:
         if isinstance(key, str):
             return self.part(key)
 
@@ -88,7 +88,7 @@ class Element(Generic[RawT]):
         return (float(getattr(self.raw, "width", 0.0) or 0.0),
                 float(getattr(self.raw, "height", 0.0) or 0.0))
 
-    def part(self, key: str, *, required: bool = True) -> "Element[Any]":
+    def part(self, key: str, *, required: bool = True) -> Element[Any]:
         if key in self.parts:
             part_val = self.parts[key]
             if isinstance(part_val, Element):
@@ -120,7 +120,7 @@ class Element(Generic[RawT]):
 
         return Element(raw=None, kind=f"{self.kind}.missing", name=key, metadata={"parent": self})
 
-    def update_raw(self, raw: Any, *, parts: Mapping[str, Any] | None = None) -> "Element[Any]":
+    def update_raw(self, raw: Any, *, parts: Mapping[str, Any] | None = None) -> Element[Any]:
         """Mutate this handle's underlying raw object and optionally its parts.
 
         Unlike ``Theme.with_()`` this mutates in-place and returns ``self``
@@ -131,11 +131,11 @@ class Element(Generic[RawT]):
             self.parts = dict(parts)
         return self
 
-    def named(self, name: str) -> "Element[RawT]":
+    def named(self, name: str) -> Element[RawT]:
         self.name = name
         return self
 
-    def copy_handle(self, **updates: Any) -> "Element[Any]":
+    def copy_handle(self, **updates: Any) -> Element[Any]:
         return replace(self, **updates)
 
 

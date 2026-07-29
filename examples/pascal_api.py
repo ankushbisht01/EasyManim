@@ -1,5 +1,6 @@
 from easymanim import Scene
 
+
 class PascalAPI(Scene):
     def build(self):
         with self.section("Pascal's Triangle API"):

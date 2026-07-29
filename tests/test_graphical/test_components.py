@@ -1,5 +1,6 @@
 from manim import *
 from manim.utils.testing.frames_comparison import frames_comparison
+
 from easymanim import Scene
 
 __module_test__ = "components"
@@ -15,7 +16,6 @@ def test_array_element(scene):
     # or just use easymanim.components directly inside the manim scene.
     
     # easymanim.Scene handles setting up the Manim backend, but here we can just invoke the registry directly.
-    import easymanim.domains # Ensure domains are loaded
     from easymanim.registry import registry
     
     class MockScene(Scene):
@@ -32,7 +32,6 @@ def test_array_element(scene):
 
 @frames_comparison(last_frame=True)
 def test_code_element(scene):
-    import easymanim.domains
     from easymanim.registry import registry
     class MockScene(Scene):
         @property
@@ -46,7 +45,6 @@ def test_code_element(scene):
 @frames_comparison(last_frame=True)
 def test_sieve_element(scene):
     # Testing some mark behavior from Sieve or general node/array behavior
-    import easymanim.domains
     from easymanim.registry import registry
     class MockScene(Scene):
         @property

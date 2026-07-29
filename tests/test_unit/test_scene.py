@@ -1,6 +1,6 @@
-import pytest
-from easymanim import Scene, Theme
+from easymanim import Scene
 from easymanim.element import Element
+
 
 def test_scene_initialization():
     scene = Scene.dry_run()

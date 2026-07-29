@@ -1,5 +1,6 @@
 from easymanim import Scene, Theme
 
+
 class DataViz(Scene):
     def build(self):
         title = self.title("Data Visualization: Bar Chart & Themes")

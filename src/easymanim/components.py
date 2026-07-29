@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
-from .registry import element, action
+from collections.abc import Sequence
+from typing import Any
+
 from .element import Element
+from .registry import action, element
 from .scene import Scene
-from typing import Any, Sequence
 
 #: Used when a snippet is too short for Pygments to identify. EasyManim is a
 #: Python-first teaching framework, so Python is the least surprising guess.
