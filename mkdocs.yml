@@ -44,6 +44,8 @@ nav:
     - Algorithmic Primitives: algorithmic-primitives.md
   - Gallery:
     - Examples: examples.md
+  - Roadmap:
+    - Visual Quality: roadmap-visual-quality.md
   - Contributing:
     - Testing: testing.md
     - Test Report & Solutions: test-report.md

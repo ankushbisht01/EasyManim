@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Protocol, runtime_checkable
 
@@ -35,7 +35,7 @@ class ManimAdapter(Protocol):
         self,
         raw: Any,
         *,
-        at: str | None = None,
+        at: str | Sequence[float] | None = None,
         below: Any | None = None,
         beside: Any | None = None,
         align: str | None = None,
@@ -195,6 +195,8 @@ class ManimAdapter(Protocol):
     def play(self, scene: Any, animations: Iterable[Any], opts: AnimationOptions) -> None: ...
 
     def wait(self, scene: Any, duration: float) -> None: ...
+
+    def _rate_func(self, name: str) -> Any: ...
 
 
 def default_adapter() -> ManimAdapter:

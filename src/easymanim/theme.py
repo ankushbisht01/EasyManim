@@ -5,9 +5,15 @@ from __future__ import annotations
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass, replace
-from typing import Any, Self
+from typing import TYPE_CHECKING, Any
 
 from .errors import UnknownElementError
+
+if TYPE_CHECKING:
+    # `Self` lands in typing only on 3.11+. Every use here is an annotation,
+    # which `from __future__ import annotations` keeps as a string at runtime,
+    # so importing it under TYPE_CHECKING keeps 3.10 working with no extra dep.
+    from typing import Self
 
 
 def _merge_dataclass(instance: Any, updates: Mapping[str, Any] | None) -> Any:
@@ -273,7 +279,7 @@ class Theme:
         )
 
     @contextmanager
-    def override(self, **updates: Mapping[str, Any]) -> Iterator[Theme]:
+    def override(self, **updates: Any) -> Iterator[Theme]:
         """Yield a derived theme for the duration of the block.
 
         .. note::

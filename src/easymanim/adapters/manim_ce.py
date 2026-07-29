@@ -130,7 +130,7 @@ class ManimCE020Adapter:
         self,
         raw: Any,
         *,
-        at: str | None = None,
+        at: str | Sequence[float] | None = None,
         below: Any | None = None,
         beside: Any | None = None,
         align: str | None = None,

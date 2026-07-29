@@ -79,3 +79,6 @@ Tex/
 # Static analysis tools
 .mypy_cache/
 .ruff_cache/
+
+# MkDocs build output
+site/

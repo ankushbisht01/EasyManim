@@ -4,28 +4,41 @@ on:
   push:
     branches:
       - main
-      
+    # Only rebuild when docs or their config actually change.
+    paths:
+      - "docs/**"
+      - "mkdocs.yml"
+      - ".github/workflows/docs.yml"
+  workflow_dispatch: {}
+
 permissions:
   contents: write
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      
-      - name: Configure Git Credentials
+        with:
+          # gh-deploy pushes to the gh-pages branch and needs full history.
+          fetch-depth: 0
+
+      - name: Configure Git credentials
         run: |
-          git config user.name github-actions[bot]
-          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
       - uses: actions/setup-python@v5
         with:
-          python-version: 3.x
-          
-      - name: Install dependencies
-        run: |
-          pip install mkdocs-material
-          
-      - name: Deploy MkDocs
-        run: mkdocs gh-deploy --force
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install docs dependencies
+        run: pip install mkdocs-material
+
+      - name: Build and deploy MkDocs
+        run: mkdocs gh-deploy --force --strict

@@ -155,8 +155,9 @@ def check_layout(
                 issues.append(issue)
 
     if collisions:
-        boxed = [(el, _bbox(el)) for el in staged]
-        boxed = [(el, bb) for el, bb in boxed if bb is not None]
+        boxed: list[tuple[Element[Any], tuple[float, float, float, float]]] = [
+            (el, bb) for el in staged if (bb := _bbox(el)) is not None
+        ]
         for i in range(len(boxed)):
             for j in range(i + 1, len(boxed)):
                 (ea, ba), (eb, bb) = boxed[i], boxed[j]

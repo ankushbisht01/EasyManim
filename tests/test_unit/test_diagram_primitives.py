@@ -2,7 +2,7 @@ import pytest
 
 from easymanim import Scene, Theme
 from easymanim.element import Element
-from easymanim.errors import LayoutConflictError, UnknownElementError
+from easymanim.errors import EquationMatchError, LayoutConflictError, UnknownElementError
 
 # -- panel -----------------------------------------------------------------
 
@@ -73,7 +73,9 @@ def test_meter_can_be_partially_filled_and_indexed():
     assert len(m.children) == 3
     assert m["frame"] is not None
     assert m["2"].kind == "rect"
-    with pytest.raises((KeyError, IndexError)):
+    # Indexing a cell that was never filled raises the framework's typed
+    # "part not found" error.
+    with pytest.raises(EquationMatchError):
         m["3"]
 
 

@@ -131,7 +131,11 @@ class Beat:
 class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
     """Base class for EasyManim scenes."""
 
-    theme: Theme | str = Theme.dark()
+    #: The active theme. A subclass sets this to a ``Theme`` (the common case)
+    #: or, as a convenience, a registered theme name string — the latter is
+    #: resolved to a ``Theme`` during initialisation, so ``self.theme`` is
+    #: always a ``Theme`` at runtime.
+    theme: Theme = Theme.dark()
     adapter_factory: Callable[[], ManimAdapter] | None = None
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
@@ -211,7 +215,9 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
             self._adapter = factory()
         self._adapter.assert_supported()
 
-        configured_theme = getattr(type(self), "theme", Theme.dark())
+        # Typed Any so the string-name convenience stays a reachable branch;
+        # after this, self.theme is a Theme.
+        configured_theme: Any = getattr(type(self), "theme", Theme.dark())
         if isinstance(configured_theme, str):
             configured_theme = registry.resolve("themes", configured_theme)()
         self.theme = configured_theme

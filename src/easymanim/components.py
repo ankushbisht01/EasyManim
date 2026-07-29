@@ -113,26 +113,24 @@ def cross_out_action(
 
     resolved_color = scene.theme.colors.resolve(color)
 
-    # We will use the adapter's make_line
-    # We need corners from the target. If not available, we use dummy lists
-    top_left = getattr(target.raw, "get_corner", lambda d: [-1, 1, 0])([-1, 1, 0])
-    bottom_right = getattr(target.raw, "get_corner", lambda d: [1, -1, 0])([1, -1, 0])
-    top_right = getattr(target.raw, "get_corner", lambda d: [1, 1, 0])([1, 1, 0])
-    bottom_left = getattr(target.raw, "get_corner", lambda d: [-1, -1, 0])([-1, -1, 0])
-
-    # Simple copy since lists
-    top_left = list(top_left)
-    bottom_right = list(bottom_right)
-    top_right = list(top_right)
-    bottom_left = list(bottom_left)
+    # Corner of the target's bounding box as a float list, falling back to a
+    # unit box when the raw mobject can't be measured (e.g. under a dry run).
+    def _corner(direction: list[int]) -> list[float]:
+        getter = getattr(target.raw, "get_corner", None)
+        pt = getter(direction) if callable(getter) else direction
+        return [float(pt[0]), float(pt[1]), float(pt[2] if len(pt) > 2 else 0.0)]
 
     pad = 0.1
+    top_left = _corner([-1, 1, 0])
     top_left[0] -= pad
     top_left[1] += pad
+    bottom_right = _corner([1, -1, 0])
     bottom_right[0] += pad
     bottom_right[1] -= pad
+    top_right = _corner([1, 1, 0])
     top_right[0] += pad
     top_right[1] += pad
+    bottom_left = _corner([-1, -1, 0])
     bottom_left[0] -= pad
     bottom_left[1] -= pad
 
@@ -1131,7 +1129,8 @@ def comparison_element(
     a shared baseline. Parts: ``left_0``/``right_0``/``label_0``, …
     """
     x, y0 = at
-    pieces, parts = [], {}
+    pieces: list[Element[Any]] = []
+    parts: dict[str, Any] = {}
     for i, (text, lf, rf) in enumerate(rows):
         yy = y0 - i * row_height
         lbl = scene.label(text, at=(x, yy), color="text", size=size)

@@ -1,5 +1,6 @@
 import pytest
 
+from easymanim.errors import UnknownElementError
 from easymanim.registry import registry
 
 
@@ -8,8 +9,9 @@ def test_registry_loading():
     array_element = registry.resolve("elements", "array")
     assert array_element is not None
 
-    # Try loading a non-existing component
-    with pytest.raises((KeyError, ValueError)):
+    # An unknown name raises the framework's typed error (with a hint listing
+    # the registered names), not a bare KeyError.
+    with pytest.raises(UnknownElementError):
         registry.resolve("elements", "non_existent_component")
 
 
