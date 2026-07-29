@@ -1,0 +1,1288 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A Python framework layer over Manim Community Edition for intent-first animation.">
+      
+      
+        <meta name="author" content="EasyManim Team">
+      
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Roadmap: visual quality - EasyManim Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="deep-purple">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#roadmap-visual-quality" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="EasyManim Documentation" class="md-header__button md-logo" aria-label="EasyManim Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            EasyManim Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Roadmap: visual quality
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="deep-purple"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="deep-purple"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../core-concepts/" class="md-tabs__link">
+          
+  
+  
+  Getting Started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../scene-api/" class="md-tabs__link">
+          
+  
+  
+  Primitives
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../examples/" class="md-tabs__link">
+          
+  
+  
+  Gallery
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../testing/" class="md-tabs__link">
+          
+  
+  
+  Contributing
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="EasyManim Documentation" class="md-nav__button md-logo" aria-label="EasyManim Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    EasyManim Documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting Started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../core-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Core Concepts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design-philosophy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design Philosophy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Primitives
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Primitives
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../scene-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scene API (Verbs)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../algorithmic-primitives/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Algorithmic Primitives
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gallery
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Gallery
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contributing
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../test-report/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Test Report & Solutions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-the-reviewers-said-and-what-it-means-for-the-framework" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the reviewers said, and what it means for the framework
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-a-content-aware-box-model-p0" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A. A content-aware box model · P0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#b-one-connector-with-absolute-tip-geometry-p1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        B. One connector, with absolute tip geometry · P1
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#c-a-real-type-system-and-deterministic-fonts-p1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        C. A real type system, and deterministic fonts · P1
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#d-a-livelier-motion-vocabulary-p2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D. A livelier motion vocabulary · P2
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e-narration-as-a-first-class-timeline-concept-p2-strategic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E. Narration as a first-class timeline concept · P2 (strategic)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#suggested-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Suggested order
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-note-on-making-quality-testable" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A note on making quality testable
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="roadmap-visual-quality">Roadmap: visual quality</h1>
+<p>Reviewer feedback on two videos produced with EasyManim surfaced a set of
+problems. This document translates each one into a <strong>framework</strong> change — a gap
+in the primitives, not a fix to any one scene. Where a scene worked around a
+gap by hand, that hand-work is the evidence the primitive is missing.</p>
+<blockquote>
+<p><strong>Status: all five root causes are implemented</strong> (framework only; no video
+code was touched). Verified under Manim CE 0.20.1 — e.g. a 0.5-unit and a
+6-unit arrow now render an <em>identical</em> 0.24-unit head, and an auto-sized
+panel measurably bounds its label. See <code>examples/visual_quality.py</code> for a
+single scene exercising every addition, and <code>tests/test_unit/test_visual_quality.py</code>
+for the checks. Where it lands in code:</p>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Lands in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A. Box model</td>
+<td><code>components.panel</code>/<code>frame</code>, <code>scene.column</code>/<code>row</code>/<code>stack</code>, <code>geometry.py</code>, <code>scene.layout_issues</code>/<code>assert_no_overflow</code>, <code>easy check --strict/--bounds/--collisions</code></td>
+</tr>
+<tr>
+<td>B. One connector</td>
+<td><code>theme.ArrowStyle</code>, <code>manim_ce._arrow</code> (absolute tip), <code>scene.arrow</code>/<code>connect</code></td>
+</tr>
+<tr>
+<td>C. Type system</td>
+<td><code>theme.TypeScale.tracking</code>/<code>leading</code>, <code>scene.text</code>/<code>label</code>, <code>fonts.py</code> (register + warn)</td>
+</tr>
+<tr>
+<td>D. Motion</td>
+<td>cascade in <code>scene.show</code>, <code>scene.pop</code>/<code>draw_on</code>/<code>slide_in</code>/<code>pulse</code>/<code>counter</code>/<code>count_to</code></td>
+</tr>
+<tr>
+<td>E. Narration</td>
+<td><code>scene.beat(say=)</code>, <code>NarrationCue</code>, <code>scene.narration</code>, <code>scene.narrate</code>, <code>estimate_speech</code></td>
+</tr>
+</tbody>
+</table>
+<p>The one deliberate follow-up: <strong>C bundles no font files</strong> — the registration
+hook and missing-font <em>warning</em> ship, and <code>easymanim/assets/fonts/</code> is ready,
+but dropping in a sans + mono face is left to whoever picks the faces.</p>
+</blockquote>
+<h2 id="what-the-reviewers-said-and-what-it-means-for-the-framework">What the reviewers said, and what it means for the framework</h2>
+<table>
+<thead>
+<tr>
+<th>Reviewer note</th>
+<th>Video</th>
+<th>Root cause in the framework</th>
+<th>Addressed by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Box does not bound its contents</td>
+<td>IBM</td>
+<td><code>rect</code>/<code>panel</code> take explicit <code>width, height</code>; nothing measures the label</td>
+<td><strong>A. Box model</strong></td>
+</tr>
+<tr>
+<td>Text overflows outside the box</td>
+<td>IBM</td>
+<td>same — label is centered in a hand-guessed box</td>
+<td><strong>A. Box model</strong></td>
+</tr>
+<tr>
+<td>A lot of text on each frame</td>
+<td>Limits</td>
+<td>no layout manager pushes back on crowding; authors hand-place at <code>(x, y)</code></td>
+<td><strong>A. Box model</strong></td>
+</tr>
+<tr>
+<td>Inconsistent arrows</td>
+<td>IBM</td>
+<td>tip size is <em>length-relative</em>; three divergent code paths</td>
+<td><strong>B. One connector</strong></td>
+</tr>
+<tr>
+<td>Uneven spacing between letters</td>
+<td>IBM</td>
+<td>heavy monospace use + system-font dependence + no tracking control</td>
+<td><strong>C. Type system</strong></td>
+</tr>
+<tr>
+<td>Elements are not interactive/fun</td>
+<td>IBM</td>
+<td>transition vocabulary is fade / write / create only, used uniformly</td>
+<td><strong>D. Motion</strong></td>
+</tr>
+<tr>
+<td>Visuals do not align with narration</td>
+<td>Limits</td>
+<td>narration is an external pipeline; nothing ties a beat to its spoken line</td>
+<td><strong>E. Narration timeline</strong></td>
+</tr>
+<tr>
+<td>A lot of text (again)</td>
+<td>Limits</td>
+<td>on-screen prose substitutes for a voice track that is not part of authoring</td>
+<td><strong>E. Narration timeline</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Five root causes. They are ordered below by leverage: <strong>A</strong> alone answers three
+of the notes and underpins two more.</p>
+<hr />
+<h2 id="a-a-content-aware-box-model-p0">A. A content-aware box model  ·  P0</h2>
+<p><strong>The gap.</strong> Every container is sized by hand:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="bp">self</span><span class="o">.</span><span class="n">rect</span><span class="p">(</span><span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="o">...</span><span class="p">)</span>          <span class="c1"># explicit dimensions</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="bp">self</span><span class="o">.</span><span class="n">panel</span><span class="p">(</span><span class="mf">4.6</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="n">at</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">3.4</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">),</span> <span class="n">text</span><span class="o">=</span><span class="s2">&quot;The Skeptic&quot;</span><span class="p">,</span> <span class="o">...</span><span class="p">)</span>
+</span></code></pre></div>
+<p>Nothing measures the text. If the label is wider than the guessed box, it spills
+out ("text overflowing outside the box"). If it is narrower, the box is too big.
+The reviewer's "box is not bounding correctly" is this, exactly. And because the
+only way to place anything is <code>at=(x, y)</code>, authors hand-pack a frame until it is
+crowded — the "too much text" note.</p>
+<p><strong>The change — three layers, each building on primitives that already exist</strong>
+(<code>Element.size</code>, <code>Element.at()</code>, and dry-run <code>width</code>/<code>height</code>, all added in the
+last migration):</p>
+<ol>
+<li><strong>Containers size to their content.</strong> When <code>width</code>/<code>height</code> are omitted,
+   <code>panel</code> measures its label and grows to fit plus padding:</li>
+</ol>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="bp">self</span><span class="o">.</span><span class="n">panel</span><span class="p">(</span><span class="n">text</span><span class="o">=</span><span class="s2">&quot;The Skeptic&quot;</span><span class="p">,</span> <span class="n">sub</span><span class="o">=</span><span class="s2">&quot;believes nothing&quot;</span><span class="p">,</span> <span class="n">pad</span><span class="o">=</span><span class="s2">&quot;md&quot;</span><span class="p">)</span>  <span class="c1"># no w, h</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">box</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">frame</span><span class="p">(</span><span class="n">child</span><span class="p">,</span> <span class="n">pad</span><span class="o">=</span><span class="s2">&quot;sm&quot;</span><span class="p">,</span> <span class="n">stroke</span><span class="o">=</span><span class="s2">&quot;accent&quot;</span><span class="p">)</span>  <span class="c1"># wrap anything</span>
+</span></code></pre></div>
+<p>A box can never be smaller than what it holds. Overflow becomes structurally
+   impossible rather than a thing you eyeball.</p>
+<ol>
+<li><strong>Real auto-layout owns positioning.</strong> Today <code>Layout.row/column/grid</code> only
+   nudge pre-built mobjects apart. Promote them to first-class containers that
+   <em>place and space</em> children on a shared grid, align their edges, and report
+   their own bounds:</li>
+</ol>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">panel</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">column</span><span class="p">(</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">label</span><span class="p">(</span><span class="s2">&quot;Homework&quot;</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="s2">&quot;note&quot;</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;warning&quot;</span><span class="p">),</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">math</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;\frac</span><span class="si">{n}</span><span class="s2">{n^2+1} \to 0&quot;</span><span class="p">),</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">math</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;\text{find } \varepsilon \text{ that kills } 0,1,0,2,\ldots&quot;</span><span class="p">),</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">gap</span><span class="o">=</span><span class="s2">&quot;sm&quot;</span><span class="p">,</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">align</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">,</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="p">)</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="bp">self</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="n">panel</span><span class="p">,</span> <span class="n">at</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">)</span>
+</span></code></pre></div>
+<p>Authors stop writing <code>at=(0, -2.3)</code>, <code>at=(0, -2.85)</code>, <code>at=(0, -3.35)</code> and
+   stop colliding.</p>
+<ol>
+<li><strong>Dry-run catches overflow and collisions.</strong> The dry-run adapter now returns
+   real <code>width</code>/<code>height</code>, so <code>easy check</code> can measure the built scene and fail on:</li>
+<li>a label wider/taller than its panel,</li>
+<li>two shown elements whose boxes overlap,</li>
+<li>anything past the frame edge.</li>
+</ol>
+<p>This is the highest-value item in the whole document: it turns "a reviewer
+   noticed it" into "CI noticed it", with no rendering. It is the natural home
+   for a <code>scene.assert_no_overflow()</code> used in tests.</p>
+<p><strong>Why framework, not scene.</strong> Overflow is not a property of one label at one
+coordinate; it is the absence of a measure-then-size contract that every
+container should honor.</p>
+<hr />
+<h2 id="b-one-connector-with-absolute-tip-geometry-p1">B. One connector, with absolute tip geometry  ·  P1</h2>
+<p><strong>The gap.</strong> Grounded in <code>adapters/manim_ce.py</code>:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">make_arrow</span><span class="p">(</span><span class="o">...</span><span class="p">):</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">m</span><span class="o">.</span><span class="n">Arrow</span><span class="p">(</span><span class="o">...</span><span class="p">,</span> <span class="n">max_tip_length_to_length_ratio</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+</span></code></pre></div>
+<p><code>max_tip_length_to_length_ratio</code> makes the arrowhead a fraction of the arrow's
+<strong>length</strong> — so a short arrow gets a large head and a long arrow a small one.
+That is precisely the IBM→Intel→ARM screenshot: two arrows, two different heads.
+On top of that there are three separate code paths — <code>make_arrow</code>,
+<code>make_connector</code>, and <code>make_line</code> + <code>add_tip</code> — with different geometry, and the
+scene-level <code>arrow()</code> default width (3.0) is routinely overridden ad hoc (2.0,
+2.2, 2.5, 3.5).</p>
+<p><strong>The change.</strong></p>
+<ol>
+<li><strong>Arrow style lives in the theme</strong>, in absolute scene units:</li>
+</ol>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="k">class</span><span class="w"> </span><span class="nc">ArrowStyle</span><span class="p">:</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="n">tip_length</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.22</span>  <span class="c1"># fixed, not a ratio of arrow length</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="n">stroke_width</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">3.0</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="n">buff</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.1</span>
+</span></code></pre></div>
+<p>Every arrow reads these unless a call explicitly overrides, so all arrows in
+   a scene are identical by construction.</p>
+<ol>
+<li><strong><code>connect(a, b)</code> is the primary join</strong> — anchored to element boundaries via
+   the existing <code>.at()</code> anchors, so arrows always start and end cleanly on box
+   edges. <code>arrow(p, q)</code> (free coordinates) shares the <em>same</em> tip/stroke code.
+   The divergent <code>make_connector</code> is retired.</li>
+</ol>
+<p><strong>Why framework.</strong> Consistency cannot be an author's responsibility; it has to be
+the default the primitive emits.</p>
+<hr />
+<h2 id="c-a-real-type-system-and-deterministic-fonts-p1">C. A real type system, and deterministic fonts  ·  P1</h2>
+<p><strong>The gap.</strong> Investigated directly: the sans face (Helvetica Neue) kerns
+correctly here. The "uneven spacing" the reviewer saw is <strong>monospace</strong> — Menlo's
+fixed advance width reads as loose, ragged gaps, and the framework uses mono
+heavily (terminals, code, tables, every <code>mono=True</code> label). Two deeper problems
+sit behind it:</p>
+<ul>
+<li><strong>Fonts are resolved from the system.</strong> They happen to exist on this machine.
+  On a machine without them, Pango substitutes silently and the result can be
+  genuinely bad — with no warning. Output is not reproducible across machines.</li>
+<li><strong>There is no typographic control</strong> beyond size and colour: no letter spacing
+  (tracking), no line spacing (leading), no ligature policy.</li>
+</ul>
+<p><strong>The change.</strong></p>
+<ol>
+<li><strong>Bundle the fonts</strong> (one sans, one mono) inside the package and register them
+   with Manim/Pango at import. Rendering becomes identical everywhere. Warn — do
+   not silently substitute — when a requested face is missing.</li>
+<li><strong>Extend the type tokens</strong> (<code>theme.type</code> already exists) with <code>tracking</code> and
+   <code>leading</code>, and thread them through <code>label</code>/<code>text</code>.</li>
+<li><strong>Use a tighter mono</strong> chosen for screen legibility, and treat monospace as
+   "machine speech" only (terminals, code) rather than a general body style, so
+   the ragged look stops leaking into prose.</li>
+</ol>
+<p><strong>Why framework.</strong> "Looks the same on every machine" and "has typographic
+controls at all" are platform guarantees, not per-scene choices.</p>
+<hr />
+<h2 id="d-a-livelier-motion-vocabulary-p2">D. A livelier motion vocabulary  ·  P2</h2>
+<p><strong>The gap.</strong> The transition set is <code>write / create / grow / fade</code>, applied
+uniformly, plus a limited <code>reveal</code>. Everything enters by fading and then sits
+still — the "not interactive and fun" note. Nothing draws an arrow on, counts a
+number up, pops an element in, or gives a frame any life.</p>
+<p><strong>The change — additive, low-risk, raises the ceiling:</strong></p>
+<ul>
+<li><strong>Stagger by default</strong> for containers: showing a <code>column</code> cascades its
+  children instead of popping the group at once.</li>
+<li><strong>More entrance/emphasis verbs</strong>: <code>draw_on</code> (trace a line/arrow tip-first),
+  <code>pop</code> (scale-in), <code>slide_in(from_="left")</code>, <code>pulse</code>/<code>glow</code> for emphasis,
+  <code>count_to(n)</code> for numbers, and path-following motion for the "pulse travels the
+  stack" idiom that currently uses bare <code>slide</code> hops.</li>
+<li><strong>Optional ambient life</strong>: a subtle idle drift/breathe toggle so static frames
+  are not dead frames.</li>
+</ul>
+<p><strong>Why framework.</strong> Authors reach for what the verbs make easy. A thin verb set is
+why every beat looks like a fade.</p>
+<hr />
+<h2 id="e-narration-as-a-first-class-timeline-concept-p2-strategic">E. Narration as a first-class timeline concept  ·  P2 (strategic)</h2>
+<p><strong>The gap.</strong> Narration is a separate folder, a separate virtualenv, and a
+<code>narrate.py</code> that reconstructs the timeline and hand-authors timestamps against
+it. Two consequences map straight to reviewer notes:</p>
+<ul>
+<li><strong>"Visuals don't align with narration."</strong> Nothing in the framework ties a
+  visual beat to its spoken line; alignment is manual and drifts. (The narration
+  tool already had to reverse-engineer beat durations and reconcile against
+  <code>concat.txt</code> — that reconciliation work <em>is</em> the missing abstraction.)</li>
+<li><strong>"A lot of text."</strong> Because the voice is not part of authoring, authors put
+  the words on screen. A frame ends up carrying the sentence that a narrator
+  should be speaking.</li>
+</ul>
+<p><strong>The change — a direction, not a sprint:</strong></p>
+<ul>
+<li><strong>A beat carries an optional narration cue, and the cue drives the timing.</strong>
+  The spoken length of the line sets how long its visual holds — so
+  <code>self.wait("read")</code> generalizes from "guess from word count" to "exactly as
+  long as this sentence takes to say." Alignment stops being hand-tuned.</li>
+</ul>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">beat</span><span class="p">(</span><span class="n">say</span><span class="o">=</span><span class="s2">&quot;The Skeptic names any tolerance you like.&quot;</span><span class="p">):</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="n">band</span><span class="p">)</span>  <span class="c1"># on screen for exactly that sentence</span>
+</span></code></pre></div>
+<ul>
+<li><strong>A managed caption region</strong>: one transient line at a time, auto-cleared —
+  the same discipline the <code>LectureScene.say()</code> helper reinvented by hand, made
+  native, so on-screen prose is a single caption backed by a voice rather than a
+  wall of labels.</li>
+<li><strong>One build emits video + aligned audio</strong> from the same timeline, folding the
+  external pipeline back into <code>easy render</code>.</li>
+</ul>
+<p><strong>Why framework.</strong> The alignment problem is intrinsic: a spoken word and a drawn
+thing share a clock. If the framework does not own that clock, every video
+re-solves it by hand — which is exactly what happened twice.</p>
+<hr />
+<h2 id="suggested-order">Suggested order</h2>
+<ol>
+<li><strong>A. Box model</strong> (P0) — biggest leverage; answers three notes, unblocks the
+   "too much text" ones, and the dry-run overflow check makes regressions
+   testable. Builds directly on <code>Element.size</code>/<code>.at()</code>/dry-run bounds that are
+   already in place.</li>
+<li><strong>B. One connector</strong> (P1) — small, self-contained, high visual payoff.</li>
+<li><strong>C. Type system + bundled fonts</strong> (P1) — medium; the determinism win matters
+   the moment anyone runs this on another machine.</li>
+<li><strong>D. Motion vocabulary</strong> (P2) — additive polish, ship incrementally.</li>
+<li><strong>E. Narration timeline</strong> (P2) — the strategic bet; largest surface, but it
+   dissolves the two Limits notes at the root instead of trimming word counts.</li>
+</ol>
+<h2 id="a-note-on-making-quality-testable">A note on making quality testable</h2>
+<p>Threads through all of the above: <strong>the dry-run adapter should be the source of
+truth for geometry.</strong> It now measures text and boxes, so overflow, overlap, and
+out-of-frame content can all be asserted in <code>easy check</code> / unit tests without
+rendering a frame. Every reviewer note in the "bounding / overflow / crowding"
+family becomes a test that fails in CI rather than a thing a human has to catch.
+That is the difference between fixing these two videos and making the class of
+problem hard to reintroduce.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "content.code.copy", "content.code.annotate"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>
