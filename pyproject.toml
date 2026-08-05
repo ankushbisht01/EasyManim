@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "easymanim"
-version = "0.1.0"
+version = "0.2.0"
 description = "A Python framework layer for writing concise, intent-first Manim animations."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -25,7 +25,7 @@ classifiers = [
   "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 dependencies = [
-  "manim>=0.19.0",
+  "manim>=0.20.1",
   "networkx>=3.0",
   "numpy>=1.24",
 ]
