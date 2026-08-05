@@ -40,7 +40,13 @@ from easymanim.stage import Stage
 
 ROOT = Path(__file__).resolve().parent
 TTS = ROOT / "tts_output"
-SECTIONS = json.loads((TTS / "transcript.json").read_text())
+TRANSCRIPT = TTS / "transcript.json"
+
+#: The recorded narration is not committed (it is ~26 audio files), so the
+#: module stays importable without it — tooling that merely imports this file
+#: should not crash. Building the scene without the transcript raises instead,
+#: with a message that says what is missing.
+SECTIONS = json.loads(TRANSCRIPT.read_text()) if TRANSCRIPT.exists() else []
 
 
 class Adapter(ManimCE020Adapter):
@@ -83,6 +89,12 @@ class LLMFilm(Scene):
 
     # ------------------------------------------------------------------ clock
     def build(self) -> None:
+        if not SECTIONS:
+            raise FileNotFoundError(
+                f"Narration transcript not found at {TRANSCRIPT}. "
+                "This film is driven by a recorded voice track; see reasoning.md "
+                "for how the transcript and its .wav files are produced."
+            )
         wanted = os.environ.get("ACTS")
         self.acts = (
             [int(a) for a in wanted.split(",")] if wanted else list(range(len(SECTIONS)))
@@ -186,7 +198,7 @@ class LLMFilm(Scene):
         widths = [c.metadata["box_size"][0] for c in chips]
         total = sum(widths) + gap * (len(chips) - 1)
         x = at[0] - total / 2
-        for chip, width in zip(chips, widths):
+        for chip, width in zip(chips, widths, strict=False):
             self.adapter.place(chip.raw, at=(x + width / 2, at[1]))
             x += width + gap
         if fit and total > fit:
@@ -365,7 +377,7 @@ class LLMFilm(Scene):
         ys = [1.9, 0.3, -1.3]
         messes, labels, outs = [], [], []
 
-        for i, ((name, phrase), y) in enumerate(zip(rows, ys)):
+        for i, ((name, phrase), y) in enumerate(zip(rows, ys, strict=False)):
             self.on(phrase)
             mess = self.squiggle((-4.4, y), seed=i * 7, color="danger")
             tag = self.label(name, at=(-4.4, y - 0.95), size="small", color="muted")
@@ -431,7 +443,7 @@ class LLMFilm(Scene):
         attacks = ["sarcasm", "metaphor", "slang", "a brand-new sentence"]
         cues = ["It has sarcasm", "Metaphors", "Slang that changes", "no human has ever said"]
         flying = []
-        for i, (word, phrase) in enumerate(zip(attacks, cues)):
+        for i, (word, phrase) in enumerate(zip(attacks, cues, strict=False)):
             self.on(phrase)
             chip = self.chip(word, (-5.0 + i * 3.3, -3.3), stroke="danger", color="danger")
             self.show(chip, transition="pop", run_time=0.35)
@@ -495,7 +507,15 @@ class LLMFilm(Scene):
         winner_label, winner_bar = built[0]
         self.emphasize(winner_bar, winner_label, color="success", run_time=0.3)
         self.dim(*[part for pair in built[1:] for part in pair], amount=0.65, run_time=0.25)
-        filled = self.chip("blue", (0.4, 2.4), w=1.35, h=0.72, stroke="success", color="success", size="body")
+        filled = self.chip(
+            "blue",
+            (0.4, 2.4),
+            w=1.35,
+            h=0.72,
+            stroke="success",
+            color="success",
+            size="body",
+        )
         self.morph(blank, filled, run_time=0.4)
 
     # =====================================================================
@@ -532,16 +552,33 @@ class LLMFilm(Scene):
     # ACT 06 — no database, just one token after another
     # =====================================================================
     def act_06(self) -> None:
-        question = self.chip("What's the capital of France?", (0.0, 2.7), w=7.2, h=0.85, size="body")
+        question = self.chip(
+            "What's the capital of France?",
+            (0.0, 2.7),
+            w=7.2,
+            h=0.85,
+            size="body",
+        )
         self.show(question, transition="pop")
 
         self.on("it doesn't fetch")
         manim = self.adapter.m
         colour = self.theme.colors.danger
         cylinder = self.group(
-            self._wrap(manim.Ellipse(width=2.2, height=0.6, color=colour).move_to([-4.2, 0.9, 0]), kind="disc"),
-            self._wrap(manim.Rectangle(width=2.2, height=1.1, color=colour, stroke_width=2).move_to([-4.2, 0.35, 0]), kind="body"),
-            self._wrap(manim.Ellipse(width=2.2, height=0.6, color=colour).move_to([-4.2, -0.2, 0]), kind="disc"),
+            self._wrap(
+                manim.Ellipse(width=2.2, height=0.6, color=colour).move_to([-4.2, 0.9, 0]),
+                kind="disc",
+            ),
+            self._wrap(
+                manim.Rectangle(
+                    width=2.2, height=1.1, color=colour, stroke_width=2
+                ).move_to([-4.2, 0.35, 0]),
+                kind="body",
+            ),
+            self._wrap(
+                manim.Ellipse(width=2.2, height=0.6, color=colour).move_to([-4.2, -0.2, 0]),
+                kind="disc",
+            ),
         )
         cylinder.metadata["no_fit"] = True
         store_tag = self.label("a database", at=(-4.2, -1.1), size="note", color="muted")
@@ -561,7 +598,7 @@ class LLMFilm(Scene):
             "Very fancy prediction",
             "But prediction",
         ]
-        for slot, phrase in zip(slots, cues):
+        for slot, phrase in zip(slots, cues, strict=False):
             self.on(phrase)
             self.show(slot, transition="pop", run_time=0.28)
         self.emphasize(slots[-1], color="success", run_time=0.4)
@@ -671,12 +708,13 @@ class LLMFilm(Scene):
         stems = ["runn", "jump", "dream"]
         xs = [-3.9, -0.2, 3.5]
         stem_chips = [
-            self.chip(stem, (x, -2.3), w=2.0, h=0.75, size="body") for stem, x in zip(stems, xs)
+            self.chip(stem, (x, -2.3), w=2.0, h=0.75, size="body")
+            for stem, x in zip(stems, xs, strict=False)
         ]
         self.show(*stem_chips, run_time=0.5)
 
         self.on("running, jumping, dreaming")
-        for stem, x in zip(stem_chips, xs):
+        for stem, x in zip(stem_chips, xs, strict=False):
             copy = self.chip("ing", (0.0, -0.4), w=1.3, h=0.75, size="body",
                              stroke="warning", color="warning")
             self.show(copy, run_time=0.15)
@@ -719,7 +757,7 @@ class LLMFilm(Scene):
         self.on("There is no such thing as a word")
         rng = random.Random(5)
         slots = rng.sample(list(shelf.children), 3)
-        for piece, slot in zip(pieces, slots):
+        for _piece, slot in zip(pieces, slots, strict=False):
             self.emphasize(slot, color="success", run_time=0.22)
         self.pulse(shelf, scale=1.02, color="success")
 
@@ -922,7 +960,13 @@ class LLMFilm(Scene):
 
         self.on("what if we let it look back")
         self.hide(reach, run_time=0.3)
-        good = self.arc(self.centre(chips[-1]), self.centre(chips[1]), angle=0.75, color="success", width=4.0)
+        good = self.arc(
+            self.centre(chips[-1]),
+            self.centre(chips[1]),
+            angle=0.75,
+            color="success",
+            width=4.0,
+        )
         self.draw_on(good, run_time=0.7)
         self.emphasize(chips[1], color="success", run_time=0.3)
 
@@ -943,7 +987,7 @@ class LLMFilm(Scene):
 
         scores = [0.08, 0.62, 0.15, 0.05, 0.04, 0.31]
         bars = []
-        for chip, score in zip(chips, scores):
+        for chip, score in zip(chips, scores, strict=False):
             x = self.centre(chip)[0]
             height = 0.25 + score * 3.2
             bar = self.rect(0.85, height, at=(x, -1.7 + height / 2),
@@ -983,7 +1027,7 @@ class LLMFilm(Scene):
 
         weights = [0.10, 0.74, 0.16, 0.05, 0.06, 0.22, 0.08, 0.30, 0.06, 0.18]
         arcs = []
-        for chip, weight in zip(chips, weights):
+        for chip, weight in zip(chips, weights, strict=False):
             top = self.centre(chip)
             arcs.append(
                 self.arc((top[0], top[1] - 0.42), (0.0, -1.78),
@@ -1018,16 +1062,36 @@ class LLMFilm(Scene):
         self.on("writes a summary from memory alone")
         blob = self.circle(0.5, fill="danger", stroke="danger")
         self.show(blob, at=(-4.4, 0.4), transition="pop", run_time=0.4)
-        summary_a = self.chip("summary", (-4.4, -1.2), w=2.6, h=0.7, stroke="danger", color="danger")
+        summary_a = self.chip(
+            "summary",
+            (-4.4, -1.2),
+            w=2.6,
+            h=0.7,
+            stroke="danger",
+            color="danger",
+        )
         self.show(summary_a, run_time=0.4)
         self.on("That's a model without attention")
         self.dim(article_a, amount=0.7, run_time=0.4)
 
         self.on("they flip back to the paragraphs")
-        summary_b = self.chip("summary", (4.4, -1.2), w=2.6, h=0.7, stroke="success", color="success")
+        summary_b = self.chip(
+            "summary",
+            (4.4, -1.2),
+            w=2.6,
+            h=0.7,
+            stroke="success",
+            color="success",
+        )
         self.show(summary_b, run_time=0.4)
         lookups = [
-            self.arc((4.4, -0.85), self.centre(article_b.children[i]), angle=a, color="success", width=2.0)
+            self.arc(
+                (4.4, -0.85),
+                self.centre(article_b.children[i]),
+                angle=a,
+                color="success",
+                width=2.0,
+            )
             for i, a in ((3, -0.9), (11, 0.0), (19, 0.9))
         ]
         self.draw_on(*lookups, run_time=0.7)
@@ -1212,13 +1276,28 @@ class LLMFilm(Scene):
         self.on("Chatbots were mostly useless")
         bot = self.chip("chatbot", (-3.4, -1.7), w=3.0, h=1.0, size="body", stroke="muted")
         self.show(bot, transition="pop", run_time=0.4)
-        odd = self.chip("anything unexpected", (2.8, -1.7), w=4.4, h=0.8, stroke="danger", color="danger")
+        odd = self.chip(
+            "anything unexpected",
+            (2.8, -1.7),
+            w=4.4,
+            h=0.8,
+            stroke="danger",
+            color="danger",
+        )
         self.show(odd, transition="pop", run_time=0.35)
         self.slide(odd, (-2.0, -1.7), run_time=0.5)
         self.cross_out(bot, color="danger", run_time=0.5)
 
         self.on("was mostly a marketing joke")
-        badge = self.chip("AI-powered", (0.0, -3.2), w=3.4, h=0.75, size="body", stroke="warning", color="warning")
+        badge = self.chip(
+            "AI-powered",
+            (0.0, -3.2),
+            w=3.4,
+            h=0.75,
+            size="body",
+            stroke="warning",
+            color="warning",
+        )
         self.show(badge, transition="pop", run_time=0.35)
         self.cross_out(badge, color="danger", run_time=0.4)
 
@@ -1227,7 +1306,15 @@ class LLMFilm(Scene):
     # =====================================================================
     def act_23(self) -> None:
         self.on("Then 2017 hit")
-        core = self.chip("2017", (0.0, 0.2), w=2.2, h=0.9, size="body", stroke="warning", color="warning")
+        core = self.chip(
+            "2017",
+            (0.0, 0.2),
+            w=2.2,
+            h=0.9,
+            size="body",
+            stroke="warning",
+            color="warning",
+        )
         self.show(core, transition="pop")
 
         # A shockwave, then the fields it reached.
@@ -1246,7 +1333,7 @@ class LLMFilm(Scene):
             "Search.", "Coding.", "Medicine.", "Education.",
             "Art.", "Customer support.", "Legal work.", "biggest shift",
         ]
-        for (name, x, y), phrase in zip(fields, cues):
+        for (name, x, y), phrase in zip(fields, cues, strict=False):
             self.on(phrase)
             chip = self.chip(name, (x, y), w=2.4, h=0.7, size="note", stroke="accent")
             spoke = self.line((0.0, 0.2), (x * 0.62, y * 0.62), color="muted", width=1.2)
@@ -1288,7 +1375,7 @@ class LLMFilm(Scene):
             "Cut it into tokens", "Look them up in the vocab", "Convert to embeddings",
             "Apply self-attention", "Predict the next token",
         ]
-        for chip, (name, x, tone), phrase in zip(chips[1:], stages[1:], cues):
+        for chip, (_name, x, tone), phrase in zip(chips[1:], stages[1:], cues, strict=False):
             self.on(phrase)
             self.slide(payload, (x, 0.35), run_time=0.3)
             # Recolour the frame, not the word inside it.
