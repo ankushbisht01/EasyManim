@@ -34,19 +34,44 @@ def _load_scene(path: Path, name: str) -> type[Scene]:
 
 
 def _cmd_check(args: argparse.Namespace) -> int:
-    scene_cls = _load_scene(Path(args.file), args.scene)
-    scene = scene_cls() if getattr(args, "real", False) else scene_cls.dry_run()
-    scene.build()
+    as_json = getattr(args, "as_json", False)
     mode = "real" if getattr(args, "real", False) else "dry-run"
+
+    def emit(ok: bool, issues: list[dict[str, object]]) -> int:
+        if as_json:
+            import json
+
+            payload = {"ok": ok, "scene": args.scene, "mode": mode, "issues": issues}
+            print(json.dumps(payload, indent=2))
+        return 0 if ok else 1
+
+    try:
+        scene_cls = _load_scene(Path(args.file), args.scene)
+        scene = scene_cls() if getattr(args, "real", False) else scene_cls.dry_run()
+        scene.build()
+    except EasyManimError as exc:
+        if not as_json:
+            raise
+        return emit(False, [exc.to_dict()])
+    except Exception as exc:  # noqa: BLE001 - a check must report, not crash.
+        if not as_json:
+            raise
+        # A plain Python error in the user's scene, reported in the same
+        # structured shape so a generation loop can self-correct from it.
+        return emit(False, [{"error": type(exc).__name__, "message": str(exc)}])
 
     if getattr(args, "strict", False) or args.bounds or args.collisions:
         issues = scene.layout_issues(bounds=args.bounds, collisions=args.collisions)
         if issues:
+            if as_json:
+                return emit(False, [{"error": "LayoutIssue", "message": str(i)} for i in issues])
             print(f"FAIL: {args.scene} has {len(issues)} layout issue(s):", file=sys.stderr)
             for issue in issues:
                 print(f"  {issue}", file=sys.stderr)
             return 1
 
+    if as_json:
+        return emit(True, [])
     print(f"OK: {args.scene} builds with EasyManim {mode} adapter.")
     return 0
 
@@ -72,6 +97,20 @@ def _cmd_plan(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_prompt(args: argparse.Namespace) -> int:
+    # Imported here so `easy prompt` failures surface as normal errors rather
+    # than breaking every other subcommand at import time.
+    from .prompt import build_prompt, build_prompt_json
+
+    if getattr(args, "as_json", False):
+        import json
+
+        print(json.dumps(build_prompt_json(), indent=2))
+    else:
+        print(build_prompt(), end="")
+    return 0
+
+
 def _cmd_render(args: argparse.Namespace) -> int:
     quality_flags = {
         "low": "-ql",
@@ -83,6 +122,107 @@ def _cmd_render(args: argparse.Namespace) -> int:
     if args.open:
         command.append("--preview")
     return subprocess.run(command, check=False).returncode
+
+
+_ELEMENT_TEMPLATE = '''"""A custom EasyManim element: `self.{name}(...)` wherever this is imported.
+
+Raw Manim lives HERE, once, behind a name — scenes stay intent-first. After
+importing this module, `easy prompt` documents the element automatically.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from easymanim import Element, Scene, element
+
+
+@element("{name}")
+def {name}_element(
+    scene: Scene,
+    *,
+    name: str | None = None,
+) -> Element[Any]:
+    """One line saying what this element shows. Shown by `easy prompt`."""
+    # Build raw mobjects through scene.adapter (theme-aware, dry-run safe):
+    box = scene.adapter.make_rectangle(
+        width=2.0,
+        height=1.0,
+        fill_color=scene.theme.colors.surface,
+        stroke_color=scene.theme.colors.accent,
+        fill_opacity=0.4,
+        stroke_width=2.0,
+    )
+    # Or drop to raw Manim directly when the adapter has no helper:
+    #     circle = scene.manim.Circle(radius=1.0)
+    parts = {{"box": box}}
+    return Element(
+        raw=scene.adapter.make_group([box]),
+        kind="{name}",
+        name=name,
+        parts=parts,
+    )
+'''
+
+_ACTION_TEMPLATE = '''"""A custom EasyManim action: `self.{name}(...)` wherever this is imported."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from easymanim import Element, Scene, action
+
+
+@action("{name}")
+def {name}_action(
+    scene: Scene,
+    target: Element[Any],
+    **opts: Any,
+) -> Element[Any]:
+    """One line saying what this action does. Shown by `easy prompt`."""
+    # Compose existing verbs — they are beat-safe and theme-aware:
+    scene.pulse(target, **opts)
+    return target
+'''
+
+
+def _cmd_new(args: argparse.Namespace) -> int:
+    name = args.name
+    if not name.isidentifier():
+        raise EasyManimError(
+            f"{name!r} is not a valid element name.",
+            hint="Use a Python identifier, e.g. `easy new element orbit`.",
+        )
+    template = _ELEMENT_TEMPLATE if args.kind == "element" else _ACTION_TEMPLATE
+    path = Path(args.out or f"{name}_{args.kind}.py")
+    if path.exists():
+        raise EasyManimError(
+            f"{path} already exists.",
+            hint="Pass --out to choose another file.",
+        )
+    path.write_text(template.format(name=name))
+    print(f"Created {path}.")
+    print(f"  1. Implement the body, then `import {path.stem}` in your scene file.")
+    print(f"  2. Use it: self.{name}(...)")
+    print("  3. `easy prompt` now documents it — regenerate context for your LLM.")
+    return 0
+
+
+def _cmd_storyboard(args: argparse.Namespace) -> int:
+    import os
+
+    out = Path(args.out or f"storyboard/{args.scene}")
+    out.mkdir(parents=True, exist_ok=True)
+    quality_flags = {"low": "-ql", "medium": "-qm", "high": "-qh"}
+    command = ["manim", quality_flags[args.quality], "--disable_caching", args.file, args.scene]
+    env = dict(os.environ, EASYMANIM_STORYBOARD_DIR=str(out))
+    code = subprocess.run(command, env=env, check=False).returncode
+    if code == 0:
+        frames = sorted(out.glob("*.png"))
+        print(f"{len(frames)} storyboard frame(s) in {out}/")
+        for frame in frames:
+            print(f"  {frame}")
+    return code
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -107,12 +247,50 @@ def build_parser() -> argparse.ArgumentParser:
     check.add_argument(
         "--collisions", action="store_true", help="Also fail on substantially overlapping elements."
     )
+    check.add_argument(
+        "--json",
+        dest="as_json",
+        action="store_true",
+        help="Report structured JSON (for editors and LLM self-correction loops).",
+    )
     check.set_defaults(func=_cmd_check)
 
     plan = subparsers.add_parser("plan", help="Print the EasyManim action plan.")
     plan.add_argument("file")
     plan.add_argument("scene")
     plan.set_defaults(func=_cmd_plan)
+
+    prompt = subparsers.add_parser(
+        "prompt",
+        help="Print the API card (prompt pack) for LLM context or quick reference.",
+    )
+    prompt.add_argument(
+        "--json",
+        dest="as_json",
+        action="store_true",
+        help="Emit machine-readable JSON instead of Markdown.",
+    )
+    prompt.set_defaults(func=_cmd_prompt)
+
+    new = subparsers.add_parser(
+        "new", help="Scaffold an extension: a custom element or action plugin file."
+    )
+    new.add_argument("kind", choices=["element", "action"])
+    new.add_argument("name", help="Verb name, e.g. `orbit` becomes self.orbit(...).")
+    new.add_argument("--out", help="Target file (default: <name>_<kind>.py).")
+    new.set_defaults(func=_cmd_new)
+
+    storyboard = subparsers.add_parser(
+        "storyboard",
+        help="Render one PNG per beat — fast visual feedback for humans and multimodal LLMs.",
+    )
+    storyboard.add_argument("file")
+    storyboard.add_argument("scene")
+    storyboard.add_argument("--out", help="Output directory (default: storyboard/<Scene>).")
+    storyboard.add_argument(
+        "--quality", choices=["low", "medium", "high"], default="low"
+    )
+    storyboard.set_defaults(func=_cmd_storyboard)
 
     render = subparsers.add_parser("render", help="Render through the Manim CLI.")
     render.add_argument("file")

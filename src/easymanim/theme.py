@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass, field, replace
 from typing import TYPE_CHECKING, Any
 
 from .errors import UnknownElementError
@@ -47,9 +47,22 @@ class ColorScale:
     warning: str = "#FBBF24"
     danger: str = "#F87171"
     surface: str = "#1C1F24"
+    #: Extra, user-named colours. Register your own semantic names with
+    #: ``theme.with_colors(lavender="#B57EDC", coral="#FF6F61")`` and then use
+    #: them anywhere a colour is accepted — ``label(color="coral")``.
+    palette: Mapping[str, str] = field(default_factory=dict)
+
+    #: The built-in semantic slots (as opposed to the free-form ``palette``).
+    _NAMED = ("text", "muted", "accent", "success", "warning", "danger", "surface")
 
     def resolve(self, color: str) -> str:
-        return getattr(self, color, color)
+        """A colour name → its value. Order: built-in slot, then custom
+        ``palette``, then passthrough (a raw hex or a colour Manim knows)."""
+        if color in self._NAMED:
+            return str(getattr(self, color))
+        if color in self.palette:
+            return self.palette[color]
+        return color
 
 
 @dataclass(frozen=True)
@@ -110,6 +123,46 @@ class TypeScale:
                 )
             return float(getattr(self, value))
         return float(value)
+
+
+#: A vivid seven-stop rainbow, reused by ``gradient="rainbow"`` and ``rainbow()``.
+RAINBOW: tuple[str, ...] = (
+    "#FF3B30",
+    "#FF9500",
+    "#FFCC00",
+    "#34C759",
+    "#0A84FF",
+    "#5E5CE6",
+    "#BF5AF2",
+)
+
+#: Named gradients you can drop in anywhere a ``gradient=`` is accepted, so a
+#: fun multi-colour fill is one word instead of a hand-picked colour list.
+GRADIENTS: dict[str, tuple[str, ...]] = {
+    "rainbow": RAINBOW,
+    "fire": ("#FDE047", "#F97316", "#DC2626"),
+    "ocean": ("#67E8F9", "#3B82F6", "#1E3A8A"),
+    "sunset": ("#FDE68A", "#FB7185", "#7C3AED"),
+    "mint": ("#A7F3D0", "#34D399", "#059669"),
+    "candy": ("#F9A8D4", "#C084FC", "#818CF8"),
+}
+
+
+def resolve_gradient(spec: str | Sequence[str]) -> tuple[str, ...]:
+    """A gradient spec → a tuple of colour stops.
+
+    ``spec`` is either a preset name (``"rainbow"``, ``"fire"``, ``"ocean"``,
+    ``"sunset"``, ``"mint"``, ``"candy"``) or an explicit sequence of colours
+    (each a theme name, a custom palette name, or a hex value).
+    """
+    if isinstance(spec, str):
+        if spec not in GRADIENTS:
+            raise UnknownElementError(
+                f"Unknown gradient: {spec!r}",
+                hint=f"Use one of: {', '.join(GRADIENTS)}, or a list of colours.",
+            )
+        return GRADIENTS[spec]
+    return tuple(spec)
 
 
 @dataclass(frozen=True)
@@ -277,6 +330,17 @@ class Theme:
             font=self.font if font is None else font,
             mono_font=self.mono_font if mono_font is None else mono_font,
         )
+
+    def with_colors(self, **named: str) -> Self:
+        """Derive a theme with extra named colours added to the palette.
+
+        Merges (rather than replaces), so several calls accumulate::
+
+            theme = Theme.dark().with_colors(lavender="#B57EDC", coral="#FF6F61")
+            scene.label("hi", color="coral")   # now valid everywhere
+        """
+        merged = {**self.colors.palette, **named}
+        return self.with_(colors={"palette": merged})
 
     @contextmanager
     def override(self, **updates: Any) -> Iterator[Theme]:

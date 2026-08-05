@@ -34,12 +34,29 @@ class CompletingTheSquare(Scene):
 ## Commands
 
 ```bash
-easy check examples/quadratic_formula.py QuadraticFormula
+easy check examples/quadratic_formula.py QuadraticFormula --strict --json
 easy plan examples/quadratic_formula.py QuadraticFormula
+easy storyboard examples/two_pointers.py TwoPointers   # one PNG per beat
 easy render examples/quadratic_formula.py QuadraticFormula --quality low
+easy prompt   # print the API card — paste it into any LLM to write EasyManim
+easy new element orbit   # scaffold a plugin: your own self.orbit(...) verb
 ```
 
 `check` and `plan` use a dry-run adapter, so they validate EasyManim code without rendering. `render` delegates to the Manim CLI.
+
+### Writing scenes with an LLM
+
+EasyManim is new, so no model has it in training data — give your model the
+API card instead. `easy prompt` (or the committed [llms.txt](llms.txt)) emits a
+~3k-token card with the core verbs, the author rules, and every registered
+element — **including your own plugins**, which are documented automatically.
+`easy prompt --json` emits the same card as structured data. Then close the
+loop: `easy check --json` returns structured errors (with `did_you_mean`
+suggestions) the model can self-correct from, and `easy storyboard` renders
+one PNG per beat so a multimodal model can critique its own frames before a
+full render. Have narration audio? `self.sync("narration.words.json")` makes
+every `beat(say=...)` follow the real word timestamps — see
+[examples/two_pointers.py](examples/two_pointers.py).
 
 ## Diagram Vocabulary
 

@@ -1,4 +1,4 @@
-.PHONY: setup test test-render test-all lint format docs docs-build build clean
+.PHONY: setup test test-render test-all lint format docs docs-build build clean llms
 
 setup:
 	pip install -e ".[dev]"
@@ -7,6 +7,10 @@ setup:
 # Fast, deterministic suite (what CI gates on). Render/graphical tests skip.
 test:
 	pytest tests --cov=easymanim --cov-report=xml --cov-report=term
+
+# Regenerate the committed prompt pack from the live registry.
+llms:
+	python -m easymanim.cli prompt > llms.txt
 
 # Real-render tests (need a LaTeX toolchain + exact fonts).
 test-render:

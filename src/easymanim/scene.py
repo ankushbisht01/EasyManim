@@ -15,7 +15,7 @@ from .errors import EasyManimError, LayoutConflictError, ManimAdapterError
 from .layout import Layout
 from .registry import registry
 from .stage import Stage
-from .theme import Theme
+from .theme import Theme, resolve_gradient
 
 _MATH_SPAN = re.compile(r"(\$[^$]*\$)")
 
@@ -99,6 +99,7 @@ class Beat:
             self.flush()
             if self.say is not None:
                 self.scene._resolve_beat_narration(self.say, self._start_elapsed)
+            self.scene._storyboard_capture(self.label or self.say)
 
     def add(self, label: str, fn: Callable[[], Any]) -> None:
         self._calls.append((label, fn))
@@ -153,6 +154,8 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
         self._current_title: Element[Any] | None = None
         self._current_caption: Element[Any] | None = None
         self._narration: list[NarrationCue] = []
+        self._alignment: Any = None
+        self._storyboard_index = 0
 
         # Manim's Scene creates an instance-level ``queue`` (the interactive-embed
         # event queue) that would shadow the ``queue()`` data-structure verb. It
@@ -162,6 +165,22 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
 
     def build(self) -> None:
         """Override this method in user scenes."""
+
+    def _storyboard_capture(self, label: str | None = None) -> None:
+        """Save one frame per finished beat when storyboard mode is active.
+
+        Driven by ``easy storyboard`` through ``EASYMANIM_STORYBOARD_DIR``.
+        Only outermost beats capture, so nested beats do not double-shoot.
+        """
+        import os
+
+        directory = os.environ.get("EASYMANIM_STORYBOARD_DIR")
+        if not directory or self._beat_stack:
+            return
+        self._storyboard_index += 1
+        slug = re.sub(r"[^a-z0-9]+", "-", (label or "beat").lower()).strip("-")[:48]
+        path = f"{directory}/{self._storyboard_index:02d}-{slug or 'beat'}.png"
+        self.adapter.capture_frame(self.manim, path)
 
     def construct(self) -> None:
         self._ensure_easymanim()
@@ -178,6 +197,9 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
                 f"{type(exc).__name__} while building {type(self).__name__}: {exc}",
                 hint="Run with --debug-manim to inspect the original renderer traceback.",
             ) from exc
+        # A scene without beats still yields one storyboard frame: the finale.
+        if self._storyboard_index == 0:
+            self._storyboard_capture("final")
 
     @classmethod
     def dry_run(cls) -> Scene:
@@ -372,6 +394,8 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
         name: str | None = None,
         tracking: float | None = None,
         leading: float | None = None,
+        t2c: Mapping[str, str] | None = None,
+        gradient: str | Sequence[str] | None = None,
         **style: Any,
     ) -> Element[Any]:
         style.setdefault("font", self.theme.font)
@@ -381,10 +405,20 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
         # default; a call can still override either knob locally.
         style["tracking"] = self.theme.type.tracking if tracking is None else tracking
         style["leading"] = self.theme.type.leading if leading is None else leading
+        # Per-word colouring and gradients — theme names resolve to hex here so
+        # the adapter only ever sees concrete colours.
+        if t2c:
+            style["t2c"] = {word: self.theme.colors.resolve(c) for word, c in t2c.items()}
+        if gradient is not None:
+            style["gradient"] = tuple(self._gradient_colors(gradient))
         raw = self.adapter.make_text(
             text, self._resolve_style({"color": self.theme.colors.text, **style})
         )
         return self._wrap(raw, kind="text", name=name, metadata={"text": text})
+
+    def _gradient_colors(self, spec: str | Sequence[str]) -> list[str]:
+        """Expand a gradient spec (preset name or colour list) to hex stops."""
+        return [self.theme.colors.resolve(c) for c in resolve_gradient(spec)]
 
     def rich(self, text: str, *, name: str | None = None, **style: Any) -> Element[Any]:
         raw = self.adapter.make_rich_text(
@@ -410,6 +444,8 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
         align: str = "center",
         tracking: float | None = None,
         leading: float | None = None,
+        spans: Mapping[str, str] | None = None,
+        gradient: str | Sequence[str] | None = None,
         name: str | None = None,
     ) -> Element[Any]:
         """A text or math label, optionally positioned at a coordinate.
@@ -420,18 +456,34 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
         when labels stack into a column and their ragged widths would otherwise
         make the column look crooked. ``tracking``/``leading`` override the
         theme's letter- and line-spacing for this one label.
+
+        **Colour, richly.** ``spans`` colours individual words — a mapping of
+        substring to colour, e.g. ``spans={"Skeptic": "danger", "Prover":
+        "success"}`` — while the rest stays ``color``. ``gradient`` fills the
+        whole label with a colour ramp: a preset name (``"rainbow"``, ``"fire"``,
+        ``"ocean"``, …) or your own list of colours. Both accept theme names,
+        custom palette names, or hex.
         """
         style: dict[str, Any] = {"color": self.theme.colors.resolve(color)}
         if size is not None:
             style["font_size"] = self.theme.type.resolve(size)
         if math:
-            element = self.math(text, name=name, **style)
+            # For maths, per-word colouring is per-substring (``colors=``).
+            element = self.math(text, name=name, colors=spans, gradient=gradient, **style)
         else:
             if mono:
                 style["font"] = self.theme.mono_font
             if bold:
                 style["weight"] = "bold"
-            element = self.text(text, name=name, tracking=tracking, leading=leading, **style)
+            element = self.text(
+                text,
+                name=name,
+                tracking=tracking,
+                leading=leading,
+                t2c=spans,
+                gradient=gradient,
+                **style,
+            )
         if at is not None:
             self._place_aligned(element, at, align)
         return element
@@ -573,6 +625,7 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
         parts: Mapping[str, str] | None = None,
         isolate: Sequence[str] | None = None,
         colors: Mapping[str, str] | None = None,
+        gradient: str | Sequence[str] | None = None,
         **style: Any,
     ) -> Element[Any]:
         isolate_list = list(isolate or [])
@@ -586,6 +639,10 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
         raw = self.adapter.make_math(
             tex, self._resolve_style({"color": self.theme.colors.text, **style}), isolate_list
         )
+        # A gradient across the equation — applied after build, since MathTex has
+        # no gradient constructor the way Text does.
+        if gradient is not None:
+            self.adapter.apply_gradient(raw, self._gradient_colors(gradient))
         extracted = self.adapter.extract_tex_parts(
             raw, parts or {part: part for part in isolate_list}
         )
@@ -834,6 +891,68 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
     def pop(self, *elements: Any, **opts: Any) -> Any:
         """Scale an element in from its centre — a livelier arrival than a fade."""
         return self.show(*elements, transition="pop", _action="pop", **opts)
+
+    def typewriter(self, *elements: Any, **opts: Any) -> Any:
+        """Reveal text one letter at a time — the classic terminal-typing entrance.
+
+        Best for ``label``/``text``; a non-text element falls back to a write.
+        """
+        return self.show(*elements, transition="typewriter", _action="typewriter", **opts)
+
+    def recolor(
+        self,
+        *targets: Any,
+        color: str | None = None,
+        gradient: str | Sequence[str] | None = None,
+        run_time: float | None = None,
+        duration: float | None = None,
+        easing: str | None = None,
+    ) -> Any:
+        """Animate a colour change on things already on stage.
+
+        Pass ``color`` for a solid recolour, or ``gradient`` (a preset name or a
+        list of colours) to sweep a multi-colour fill across each target.
+        """
+        normalized = self._normalize_elements(targets)
+        if self._enqueue_or_run(
+            "recolor",
+            lambda: self.recolor(
+                *normalized,
+                color=color,
+                gradient=gradient,
+                run_time=run_time,
+                duration=duration,
+                easing=easing,
+            ),
+        ):
+            return normalized[0] if len(normalized) == 1 else tuple(normalized)
+
+        opts = self._animation_options(
+            "emphasize", run_time=run_time, duration=duration, easing=easing
+        )
+        animations = []
+        for element in normalized:
+            if gradient is not None:
+                animations.append(
+                    self.adapter.gradient_animation(
+                        element.raw, self._gradient_colors(gradient), opts
+                    )
+                )
+            else:
+                animations.append(
+                    self.adapter.emphasize_animation(
+                        element.raw,
+                        color=self.theme.colors.resolve(color or "accent"),
+                        opts=opts,
+                    )
+                )
+        self.adapter.play(self.manim, animations, opts)
+        self._record("recolor", ", ".join(self._snippet(e) for e in normalized), opts.run_time)
+        return normalized[0] if len(normalized) == 1 else tuple(normalized)
+
+    def rainbow(self, *targets: Any, **opts: Any) -> Any:
+        """Sweep a rainbow across the targets — pure fun, one word."""
+        return self.recolor(*targets, gradient="rainbow", **opts)
 
     def slide_in(
         self,
@@ -1371,6 +1490,60 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
         )
         return normalized[0] if len(normalized) == 1 else tuple(normalized)
 
+    # -- camera verbs: the difference between a slide deck and a film ---------
+    def zoom(self, *targets: Any, margin: float | None = None, **opts: Any) -> Any:
+        """Fly the camera in on targets. Pair with ``pull_back`` to return.
+
+        A tighter cousin of ``focus``: same camera move, framed closer, and
+        named for what authors reach for. Camera state persists until
+        ``pull_back`` — everything animated meanwhile happens in close-up.
+        """
+        return self.focus(
+            *targets, margin=self.theme.spacing.sm if margin is None else margin, **opts
+        )
+
+    def pan_to(
+        self,
+        target: Any,
+        *,
+        run_time: float | None = None,
+        duration: float | None = None,
+        easing: str | None = None,
+    ) -> Any:
+        """Glide the camera to centre on a target without changing zoom."""
+        normalized = self._normalize_elements([target])
+        if self._enqueue_or_run(
+            "pan_to",
+            lambda: self.pan_to(
+                normalized[0], run_time=run_time, duration=duration, easing=easing
+            ),
+        ):
+            return normalized[0]
+        opts = self._animation_options("show", run_time=run_time, duration=duration, easing=easing)
+        animation = self.adapter.camera_pan_animation(self.manim, normalized[0].raw, opts)
+        self.adapter.play(self.manim, [animation], opts)
+        self._record("pan_to", self._snippet(normalized[0]), opts.run_time)
+        return normalized[0]
+
+    def pull_back(
+        self,
+        *,
+        run_time: float | None = None,
+        duration: float | None = None,
+        easing: str | None = None,
+    ) -> None:
+        """Return the camera to the full default frame after ``zoom``/``pan_to``."""
+        if self._enqueue_or_run(
+            "pull_back",
+            lambda: self.pull_back(run_time=run_time, duration=duration, easing=easing),
+        ):
+            return
+        opts = self._animation_options("show", run_time=run_time, duration=duration, easing=easing)
+        animation = self.adapter.camera_reset_animation(self.manim, opts)
+        if animation is not None:
+            self.adapter.play(self.manim, [animation], opts)
+        self._record("pull_back", "camera reset", opts.run_time)
+
     def clear_stage(
         self,
         *,
@@ -1426,8 +1599,31 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
     def _add_cue(self, text: str, start: float, duration: float) -> None:
         self._narration.append(NarrationCue(text=text, start=start, duration=duration))
 
+    def sync(self, alignment: Any) -> None:
+        """Attach word-level audio timings so ``beat(say=...)`` uses real time.
+
+        ``alignment`` is a path to a word-timestamp JSON (Whisper verbose
+        output, or a flat ``[{"word", "start", "end"}, ...]`` list) or the
+        already-parsed data. From this call on, every beat with a matched
+        ``say=`` line holds until that line *actually ends in the audio* —
+        including any leading silence — instead of using the word-count
+        estimate. Unmatched lines fall back to the estimate, so a partial
+        transcript degrades gracefully.
+        """
+        from .alignment import NarrationAlignment
+
+        self._alignment = NarrationAlignment.load(alignment)
+
     def _resolve_beat_narration(self, text: str, start: float) -> None:
         """Ensure a ``beat(say=...)`` lasts at least as long as its spoken line."""
+        if self._alignment is not None:
+            span = self._alignment.span_for(text)
+            if span is not None:
+                # Hold until the line ends on the *audio* clock: real duration,
+                # and any silence before the line is absorbed automatically.
+                self._hold(span.end - self._elapsed())
+                self._add_cue(text, span.start, span.duration)
+                return
         spoken = self.estimate_speech(text)
         elapsed_in_beat = self._elapsed() - start
         self._hold(spoken - elapsed_in_beat)
@@ -1459,6 +1655,12 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
         """
         caption = self.caption(text, **style)
         start = self._elapsed()
+        if self._alignment is not None:
+            span = self._alignment.span_for(text)
+            if span is not None:
+                self._hold(span.end - self._elapsed())
+                self._add_cue(text, span.start, span.duration)
+                return caption
         spoken = self.estimate_speech(text)
         self._hold(spoken)
         self._add_cue(text, start, spoken)
@@ -1531,4 +1733,21 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
             return lambda *args, **kwargs: registry.elements[name](self, *args, **kwargs)
         if name in registry.actions:
             return lambda *args, **kwargs: registry.actions[name](self, *args, **kwargs)
-        raise AttributeError(name)
+        # Leading-underscore lookups are internal probes (Manim and our own
+        # machinery); only author-facing names earn the suggestion treatment.
+        if name.startswith("_"):
+            raise AttributeError(name)
+        import difflib
+
+        from .errors import UnknownActionError
+
+        candidates = sorted(
+            {attr for attr in dir(type(self)) if not attr.startswith("_")}
+            | set(registry.elements)
+            | set(registry.actions)
+        )
+        raise UnknownActionError(
+            f"Unknown scene verb or element: {name!r}",
+            did_you_mean=difflib.get_close_matches(name, candidates, n=3),
+            hint="Run `easy prompt` for the full API card.",
+        )

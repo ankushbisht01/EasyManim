@@ -1,0 +1,187 @@
+# EasyManim — API card
+
+EasyManim is an intent-first layer over Manim Community Edition. The core
+idea: **an element is a stable identity**. You create `eq` once and keep
+talking to it — `morph`, `highlight`, `dim` — for the whole scene; the
+framework does the placement, timing, and bookkeeping raw Manim makes you do
+by hand.
+
+A scene subclasses `easymanim.Scene` and implements `build(self)`. Everything
+below is called as a method on the scene. Every element also exposes `.raw`
+(the underlying Manim mobject) and the scene exposes `.manim`, so raw Manim
+stays one attribute away.
+
+## Rules
+
+1. An element is a stable identity: create it once, keep calling verbs on the same variable. `morph` changes it in place — never rebind or recreate it.
+2. Never compute coordinates. Place with `below=`, `beside=`, `at=` and anchors (`el.at("right")`); spacing comes from `buff=` presets, not hand-tuned floats.
+3. One idea per beat, and give every beat a `say=` line — visuals then hold for at least as long as the narration automatically.
+4. Colours are theme names — "accent", "success", "warning", "muted" — never hex values.
+5. Prefer a domain element (`array`, `tree`, `flow`, `axes`, `matrix`, …) over hand-assembled rectangles; reach for `panel`/`rect` only when nothing richer fits.
+6. Validate cheaply, render once: `easy check file.py SceneName --strict --json`, then `easy storyboard` for one PNG per beat, then `easy render`.
+7. No element fits? Extend instead of degrading: scaffold with `easy new element <name>`, put the raw Manim inside the plugin, and keep the scene intent-first. Registered plugins appear in this card automatically.
+
+## Core scene API
+
+### Create
+
+- `self.title(text, *, name='title', **style)` — Large heading, auto-placed at the top.
+- `self.text(text, *, name=None, tracking=None, leading=None, t2c=None, gradient=None, **style)` — Styled prose; `t2c={'word': 'accent'}` colours words, `gradient=` paints a preset.
+- `self.math(tex, *, name=None, parts=None, isolate=None, colors=None, gradient=None, **style)` — LaTeX equation; `isolate=[...]` marks substrings that morph independently.
+- `self.label(text, *, at=None, color='text', size=None, math=False, bold=False, mono=False, align='center', tracking=None, leading=None, spans=None, gradient=None, name=None)` — Small annotation for pointing at things.
+- `self.caption(text, *, name='caption', **style)` — One-line commentary; the previous caption clears automatically.
+- `self.group(*elements, name=None, layout=None)` — Bundle elements; children stay individually addressable.
+- `self.row(*elements, gap='md', align='center', at=None, name=None)` — Auto-layout children left-to-right; cascades in as it enters.
+- `self.column(*elements, gap='sm', align='center', at=None, name=None)` — Auto-layout children top-to-bottom; cascades in as it enters.
+
+### Animate
+
+- `self.write(*elements, **opts)` — Standard entrance for text and math.
+- `self.show(*elements, at=None, below=None, beside=None, align=None, offset=None, buff=None, transition='auto', run_time=None, duration=None, easing=None, stagger=None)` — Generic entrance; placement kwargs `at=`, `below=`, `beside=`, `align=`, `buff=`.
+- `self.draw_on(*elements, **opts)` — Trace on tip-first — the entrance for lines and arrows.
+- `self.pop(*elements, **opts)` — Scale in from the centre — livelier than a fade.
+- `self.typewriter(*elements, **opts)` — Letter-at-a-time reveal for text.
+- `self.morph(element, into, *, match='auto', run_time=None, duration=None, easing=None)` — Transform in place; the element keeps its identity. `match='tex'` for equations.
+- `self.swap(old, new, **opts)` — Replace one element with another in the same slot.
+- `self.highlight(*targets, color='accent', mode='box', run_time=None, duration=None, easing=None)` — Draw attention (`mode='box'`, or a colour flash via `color=`).
+- `self.emphasize(*targets, color='warning', run_time=None, duration=None, easing=None)` — Stronger, scaled emphasis.
+- `self.pulse(*targets, color=None, scale=1.18, run_time=None, duration=None, easing=None)` — Brief attention pulse with no permanent change.
+- `self.dim(*targets, amount=0.45, run_time=None, duration=None, easing=None)` — Push targets into the background.
+- `self.dim_except(targets, *, amount=0.55, **opts)` — Dim everything except the targets.
+- `self.focus(*targets, margin=None, run_time=None, duration=None, easing=None)` — Dim the world and centre attention on one element.
+- `self.hide(*elements, transition='fade', run_time=None, duration=None, easing=None)` — Remove elements from the stage.
+- `self.count_to(counter, value, *, run_time=None, duration=None, easing=None)` — Animate a number to a new value.
+- `self.connect(source, target, *, color='muted', width=None, buff=None, tip_length=None, name=None)` — Arrow or line between two elements that places itself.
+
+### Camera
+
+- `self.zoom(*targets, margin=None, **opts)` — Fly the camera in on targets; the scene continues in close-up.
+- `self.pan_to(target, *, run_time=None, duration=None, easing=None)` — Glide the camera to centre a target without changing zoom.
+- `self.pull_back(*, run_time=None, duration=None, easing=None)` — Return to the full default frame after `zoom`/`pan_to`.
+
+### Narrate & structure
+
+- `self.beat(label=None, *, say=None, **defaults)` — `with self.beat(say='…'):` — visuals inside hold at least as long as the line.
+- `self.narrate(text, *, at='bottom', buff='lg', **style)` — Timed caption: shows the line and holds for exactly its spoken length.
+- `self.sync(alignment)` — Attach word-level audio timestamps (Whisper JSON); beats then follow the real audio clock.
+- `self.section(title=None, *, clear=True, keep=())` — Clears the stage and opens a titled chapter.
+- `self.wait(duration=None)` — Hold; accepts seconds, 'read', or 'beat'. Scales with `theme.timing.pace`.
+
+### Escape hatch
+
+- `self.play_raw(*animations, run_time=None, **opts)` — Play raw Manim animations when no verb fits.
+- `self.use_template(name, **kwargs)` — Invoke a registered template by name.
+
+## Element & action library
+
+Generated from the live registry: anything registered with `@element`,
+`@action`, or `@template` — including your own plugins — appears here
+automatically and is called as `self.<name>(...)`.
+
+### Diagram & code components
+
+- `self.arrow(start, end, *, name=None, buff=None, color='text')` — Renders a themed arrow with the scene's shared tip geometry. [element]
+- `self.bar_chart(values, *, bar_names=None, name=None, y_range=None)` — Renders a themed Bar Chart component for data visualization. [element]
+- `self.circle(radius=1.0, *, name=None, fill=None, stroke='text')` — Renders a themed circle. [element]
+- `self.code(source, *, language=None, name=None, scale=0.6, **style)` — Renders formatted source code. [element]
+- `self.comparison(rows, *, at=(0.0, 0.0), gutter=1.5, max_width=2.6, row_height=0.62, thickness=0.28, left_color='accent', right_color='warning', size='note', name=None)` — Back-to-back bars: two things measured on the same criteria. [element]
+- `self.dot(point, *, name=None, radius=0.08, color='text')` — Renders a themed dot. [element]
+- `self.frame(child, *, pad='md', fill=None, stroke='muted', opacity=0.0, stroke_width=2.0, name=None)` — Wrap any element in a box sized to it — the general auto-fit container. [element]
+- `self.layers(layers, *, at=(0.0, 0.0), width=4.2, height=0.62, gap=0.1, size='note', subs=None, stroke='muted', opacity=0.35, name=None)` — A layer cake, built bottom-up — a stack, a pipeline, an OSI model. [element]
+- `self.line(start, end, *, name=None, color='text', width=4.0)` — Renders a themed line. [element]
+- `self.meter(slots, *, filled=None, at=(0.0, 0.0), width=3.0, height=0.3, stroke='muted', color='success', name=None)` — A capacity bar: an outline, and the slot cells that fill it. [element]
+- `self.panel(width=None, height=None, *, at=None, text=None, sub=None, fill='surface', stroke='muted', opacity=0.45, stroke_width=2.0, size='body', sub_size='small', text_color='text', sub_color='muted', pad='md', name=None)` — A labelled box: a machine, a component, a layer. [element]
+- `self.rect(width=2.0, height=2.0, *, name=None, fill=None, stroke='text')` — Renders a themed rectangle. [element]
+- `self.table(data, *, name=None, include_outer_lines=True)` — Renders a grid-based table mapped to the current theme. [element]
+- `self.terminal(lines, *, at=(0.0, 0.0), width=6.4, line_height=0.4, size='note', title=None, background='#0B0D0F', name=None)` — A terminal window with left-aligned monospaced output. [element]
+- `self.units(count, *, cols=8, at=(0.0, 0.0), cell=0.26, gap=0.07, fill='surface', stroke='muted', opacity=0.5, name=None)` — ``count`` small squares in a grid — cores, gigabytes, servers, seats. [element]
+- `self.apply_function(target, func, *, run_time=None, duration=None, easing=None)` — Applies a non-linear pointwise function transformation to an element. [action]
+- `self.apply_matrix(target, matrix, *, run_time=None, duration=None, easing=None)` — Applies a linear transformation matrix to an element (like a vector_plane). [action]
+- `self.connect(start_element, end_element, *, color='warning', run_time=None, duration=None, easing=None)` — Connects two elements with a themed arrow. [action]
+- `self.cross_out(target, *, color='danger', run_time=None, duration=None, easing=None)` — Draw an X over the target, and hand back the mark. [action]
+- `self.highlight_line(target, line, *, run_time=None, duration=None, easing=None)` — Brightens a specific line in a code block and dims others. [action]
+- `self.highlight_path(graph, path, *, color='success', run_time=None, duration=None, easing=None)` — Sequentially highlights nodes and edges along a path in a graph. [action]
+- `self.mark(target, *, color='success', run_time=None, duration=None, easing=None)` — Marks an element by changing its color and highlighting it. [action]
+- `self.open_gap(elements, shift_vector, *, run_time=None, duration=None, easing=None)` — Shifts a sequence of elements to open a gap. [action]
+- `self.rearrange(sequence, new_order, *, run_time=None, duration=None, easing=None)` — Applies a permutation to a sequence element. [action]
+- `self.relabel(target, value, *, run_time=None, duration=None, easing=None)` — Morphs a text label to a new value. [action]
+- `self.slide(target, to, *, run_time=None, duration=None, easing=None)` — Animates an element sliding to a new coordinate. [action]
+- `self.swap_slots(a, b, *, run_time=None, duration=None, easing=None)` — Exchanges positions of two elements using an arc path. [action]
+- `self.travel(target, waypoints, *, run_time=None, easing=None)` — Move an element through a list of points, one hop at a time. [action]
+
+### Algorithms & data structures (ada)
+
+- `self.array(values, *, indices=False, name=None, cell_size=0.8, gap=0.05)` — Creates a 1D sequence of cells with optional indices. [element]
+- `self.flow(source, target, *, label=None, name=None)` — Draws a directed arrow between two elements. [element]
+- `self.nodes(*labels, layout='row', name=None)` — Creates a collection of labeled node objects. [element]
+- `self.pointer(target, *, label=None, direction=None, name=None)` — Creates a pointer (arrow) directed at an element, with an optional label. [element]
+- `self.tree(edges, *, name=None)` — Draws a simple directed tree graph from a list of edges. [element]
+
+### Calculus
+
+- `self.axes(*, x_range=(0, 5, 1), y_range=(0, 5, 1), numbers=True, name=None)` — A coordinate system. Plot on it with .plot / .area / .riemann / .tangent. [element]
+
+### Data structures
+
+- `self.queue(values=(), *, name=None, cell_size=0.7, gap=0.1)` — A FIFO queue (horizontal row). Verbs: enqueue / dequeue / front / back. [element]
+- `self.stack(values=(), *, name=None, cell_size=0.7, gap=0.12, base_pos=…)` — A LIFO stack (vertical column). Verbs: push / pop / peek / is_empty. [element]
+- `self.triangle(data, *, name=None, color='text', cell_buff=0.5, row_buff=0.5)` — Renders a triangle of text elements (e.g., Pascal's Triangle). [element]
+
+### Linear algebra
+
+- `self.matrix(matrix, *, name=None)` — Draws a 2D Matrix. [element]
+- `self.vector(direction, *, label=None, color=None, name=None)` — Draws a vector arrow. [element]
+- `self.vector_plane(*, x_range=(-5, 5, 1), y_range=(-5, 5, 1), name=None)` — Draws a 2D coordinate plane. [element]
+
+### Probability
+
+- `self.normal_distribution(mu=0, sigma=1, *, name=None)` — Draws a normal distribution bell curve. [element]
+- `self.venn_diagram(*sets, name=None)` — Draws a 2 or 3 set Venn Diagram. [element]
+
+### Plugin: `easymanim.moves`
+
+- `self.annotate(target, text, *, side='right', color='accent', **opts)` — A placed label plus an arrow onto the target — a callout in one call. [action]
+- `self.ripple(target, *, scale=1.15, stagger=0.12, color=None, run_time=None, duration=None, easing=None)` — Pulse a container's children one after another — motion that scans. [action]
+- `self.spotlight(*targets, amount=0.75, zoom=False, **opts)` — Dim the world so only the targets stay lit; ``zoom=True`` also flies in. [action]
+
+## Extending: when no element fits
+
+Do not fall back to raw Manim inside a scene — write a plugin once and
+keep the scene intent-first. Scaffold with `easy new element <name>`:
+
+```python
+from easymanim import Element, Scene, element
+
+@element("orbit")
+def orbit_element(scene: Scene, *, name: str | None = None) -> Element:
+    """A body circling a centre."""
+    ...  # raw Manim lives here, via scene.adapter or scene.manim
+    return Element(raw=..., kind="orbit", name=name)
+```
+
+Import the module and `self.orbit(...)` works everywhere; this card
+documents it automatically on the next `easy prompt`.
+
+## Example
+
+```python
+from easymanim import Scene
+
+
+class BinarySearch(Scene):
+    def build(self):
+        with self.beat(say="Binary search keeps halving the space."):
+            title = self.title("Binary search")
+            self.write(title)
+            arr = self.array([1, 3, 7, 9, 12, 15], indices=True)
+            self.show(arr, below=title)
+
+        with self.beat(say="Two pointers frame the half that can still hold the answer."):
+            lo = self.pointer(arr[0], label="lo", direction=(0, -1, 0))
+            hi = self.pointer(arr[5], label="hi", direction=(0, -1, 0))
+            self.show(lo, hi)
+
+        with self.beat(say="One comparison against the middle discards half the array."):
+            self.highlight(arr[2], mode="box")
+            self.dim(arr[3], arr[4], arr[5])
+```

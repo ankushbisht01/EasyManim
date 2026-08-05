@@ -64,8 +64,11 @@ class Registry:
         try:
             return target[name]
         except KeyError as exc:
+            import difflib
+
             raise UnknownElementError(
                 f"Unknown EasyManim {bucket[:-1]}: {name!r}",
+                did_you_mean=difflib.get_close_matches(name, target, n=3),
                 hint=f"Registered names: {', '.join(sorted(target)) or 'none'}.",
             ) from exc
 

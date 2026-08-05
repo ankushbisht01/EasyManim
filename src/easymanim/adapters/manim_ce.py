@@ -473,7 +473,42 @@ class ManimCE020Adapter:
             return self.m.GrowFromCenter(
                 raw, run_time=opts.run_time, rate_func=self._rate_func(opts.easing)
             )
+        if transition == "typewriter":
+            try:
+                return self.m.AddTextLetterByLetter(raw, run_time=opts.run_time)
+            except Exception:  # non-Text (no per-letter submobjects) → plain write
+                return self.m.Write(
+                    raw, run_time=opts.run_time, rate_func=self._rate_func(opts.easing)
+                )
         return self.m.FadeIn(raw, run_time=opts.run_time, rate_func=self._rate_func(opts.easing))
+
+    def apply_gradient(self, raw: Any, colors: Sequence[str]) -> Any:
+        """Fill ``raw`` with a static colour ramp across its glyphs.
+
+        Gradients the leaf glyphs directly rather than calling
+        ``set_color_by_gradient``: the latter only spreads over top-level
+        submobjects, which for a MathTex (a single group) comes out uniform.
+        """
+        stops = list(colors)
+        if not stops:
+            return raw
+        leaves = (
+            [m for m in raw.family_members_with_points()]
+            if hasattr(raw, "family_members_with_points")
+            else []
+        )
+        if len(leaves) > 1 and hasattr(self.m, "color_gradient"):
+            ramp = self.m.color_gradient(stops, len(leaves))
+            for leaf, col in zip(leaves, ramp, strict=True):
+                leaf.set_color(col)
+        elif hasattr(raw, "set_color_by_gradient"):
+            raw.set_color_by_gradient(*stops)
+        return raw
+
+    def gradient_animation(self, raw: Any, colors: Sequence[str], opts: AnimationOptions) -> Any:
+        return raw.animate(
+            run_time=opts.run_time, rate_func=self._rate_func(opts.easing)
+        ).set_color_by_gradient(*colors)
 
     def slide_in_animation(self, raw: Any, shift: Sequence[float], opts: AnimationOptions) -> Any:
         v = self.m.RIGHT * shift[0] + self.m.UP * shift[1]
@@ -640,6 +675,38 @@ class ManimCE020Adapter:
             .move_to(raw)
             .set(width=target_width)
         )
+
+    def camera_pan_animation(self, scene: Any, raw: Any, opts: AnimationOptions) -> Any:
+        frame = getattr(getattr(scene, "camera", None), "frame", None)
+        if frame is None:
+            return self.m.Indicate(
+                raw, run_time=opts.run_time, rate_func=self._rate_func(opts.easing)
+            )
+        return frame.animate(
+            run_time=opts.run_time, rate_func=self._rate_func(opts.easing)
+        ).move_to(raw)
+
+    def camera_reset_animation(self, scene: Any, opts: AnimationOptions) -> Any:
+        frame = getattr(getattr(scene, "camera", None), "frame", None)
+        if frame is None:
+            return None
+        return (
+            frame.animate(run_time=opts.run_time, rate_func=self._rate_func(opts.easing))
+            .move_to(self.m.ORIGIN)
+            .set(width=self.m.config.frame_width)
+        )
+
+    def capture_frame(self, scene: Any, path: str) -> bool:
+        get_frame = getattr(getattr(scene, "renderer", None), "get_frame", None)
+        if not callable(get_frame):
+            return False
+        try:
+            from PIL import Image  # Manim depends on Pillow, so this is safe.
+
+            Image.fromarray(get_frame()).save(path)
+        except Exception:  # pragma: no cover - renderer/backend specific.
+            return False
+        return True
 
     def play(self, scene: Any, animations: Iterable[Any], opts: AnimationOptions) -> None:
         animation_list = list(animations)

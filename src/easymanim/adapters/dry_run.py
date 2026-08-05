@@ -165,6 +165,7 @@ class DryRunAdapter:
     def __init__(self) -> None:
         self.plays: list[list[DryRunAnimation]] = []
         self.waits: list[float] = []
+        self.captures: list[str] = []
 
     def assert_supported(self) -> None:
         return None
@@ -414,6 +415,14 @@ class DryRunAdapter:
     def slide_in_animation(self, raw: Any, shift: Any, opts: AnimationOptions) -> DryRunAnimation:
         return DryRunAnimation("slide_in", raw, opts, {"shift": shift})
 
+    def apply_gradient(self, raw: Any, colors: Any) -> Any:
+        if isinstance(raw, DryRunMobject) and isinstance(raw.payload, dict):
+            raw.payload["gradient"] = list(colors)
+        return raw
+
+    def gradient_animation(self, raw: Any, colors: Any, opts: AnimationOptions) -> DryRunAnimation:
+        return DryRunAnimation("gradient", raw, opts, {"colors": list(colors)})
+
     def pulse_animation(
         self, raw: Any, *, scale: float, color: str | None, opts: AnimationOptions
     ) -> DryRunAnimation:
@@ -456,6 +465,18 @@ class DryRunAdapter:
         self, scene: Any, raw: Any, *, margin: float, opts: AnimationOptions
     ) -> DryRunAnimation:
         return DryRunAnimation("focus", raw, opts, {"margin": margin})
+
+    def camera_pan_animation(self, scene: Any, raw: Any, opts: AnimationOptions) -> DryRunAnimation:
+        return DryRunAnimation("camera_pan", raw, opts)
+
+    def camera_reset_animation(self, scene: Any, opts: AnimationOptions) -> DryRunAnimation:
+        return DryRunAnimation("camera_reset", None, opts)
+
+    def capture_frame(self, scene: Any, path: str) -> bool:
+        # No pixels under a dry run; record the request so tests can assert
+        # per-beat capture without touching the filesystem.
+        self.captures.append(path)
+        return True
 
     def _rate_func(self, name: str) -> Any:
         """Easing is meaningless without rendering, but verbs ask every adapter
