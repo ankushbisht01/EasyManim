@@ -16,7 +16,7 @@
         <link rel="prev" href="../algorithmic-primitives/">
       
       
-        <link rel="next" href="../examples/">
+        <link rel="next" href="../llm-authoring/">
       
       
         
@@ -764,6 +764,45 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-ladder" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The ladder
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The ladder">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rung-1-model-it-as-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rung 1: model it as data
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rung-2-write-a-plugin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rung 2: write a plugin
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-one-file-plugin" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -800,6 +839,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../llm-authoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing with an LLM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -1134,6 +1201,45 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-ladder" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The ladder
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The ladder">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rung-1-model-it-as-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rung 1: model it as data
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rung-2-write-a-plugin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rung 2: write a plugin
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-one-file-plugin" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1186,41 +1292,90 @@
 <h1 id="extending-easymanim">Extending EasyManim</h1>
 <p>The question every framework eventually faces: <em>what happens when my domain
 isn't covered?</em> In EasyManim the answer is <strong>not</strong> "go back to raw Manim in
-your scene." It's: write a plugin once, and your new vocabulary becomes as
-first-class as the built-in one.</p>
+your scene," and it is <strong>not</strong> "wait for us to add fifty more verbs" — that
+road just rebuilds Manim. There are three rungs, and most domains stop at the
+first.</p>
+<h2 id="the-ladder">The ladder</h2>
+<table>
+<thead>
+<tr>
+<th>Rung</th>
+<th>When</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. <code>diagram</code></strong></td>
+<td>The domain is <em>things and relationships</em> — most are</td>
+<td>Zero code</td>
+</tr>
+<tr>
+<td><strong>2. A plugin</strong></td>
+<td>The domain needs a genuinely new visual noun</td>
+<td>One file</td>
+</tr>
+<tr>
+<td><strong>3. Raw Manim</strong></td>
+<td>One-off flourish inside a plugin</td>
+<td>Contained</td>
+</tr>
+</tbody>
+</table>
+<h3 id="rung-1-model-it-as-data">Rung 1: model it as data</h3>
+<p>Immunology, monetary policy, compiler passes, food webs, org charts, protocol
+handshakes — none are built in, and none need to be:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">cascade</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">diagram</span><span class="p">(</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="p">{</span><span class="s2">&quot;apc&quot;</span><span class="p">:</span> <span class="s2">&quot;Antigen-presenting cell&quot;</span><span class="p">,</span> <span class="s2">&quot;helper&quot;</span><span class="p">:</span> <span class="s2">&quot;Helper T cell&quot;</span><span class="p">,</span> <span class="s2">&quot;b&quot;</span><span class="p">:</span> <span class="s2">&quot;B cell&quot;</span><span class="p">},</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="p">[(</span><span class="s2">&quot;apc&quot;</span><span class="p">,</span> <span class="s2">&quot;helper&quot;</span><span class="p">,</span> <span class="s2">&quot;presents&quot;</span><span class="p">),</span> <span class="p">(</span><span class="s2">&quot;helper&quot;</span><span class="p">,</span> <span class="s2">&quot;b&quot;</span><span class="p">,</span> <span class="s2">&quot;activates&quot;</span><span class="p">)],</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">layout</span><span class="o">=</span><span class="s2">&quot;tree&quot;</span><span class="p">,</span>     <span class="c1"># or auto, grid, circle, spring, row</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="p">)</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="bp">self</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="n">cascade</span><span class="p">,</span> <span class="n">at</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">)</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="bp">self</span><span class="o">.</span><span class="n">ripple</span><span class="p">(</span><span class="n">cascade</span><span class="p">)</span>                  <span class="c1"># nodes are children: the wave sweeps them</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="bp">self</span><span class="o">.</span><span class="n">spotlight</span><span class="p">(</span><span class="n">cascade</span><span class="p">[</span><span class="s2">&quot;b&quot;</span><span class="p">])</span>          <span class="c1"># every node stays addressable</span>
+</span></code></pre></div>
+<p>Layout is automatic, nodes are addressable by key, and the entire verb
+grammar applies — because the verbs describe <em>film</em>, not subject matter. See
+<a href="https://github.com/ankushbisht01/EasyManim/blob/main/examples/unseen_domain.py"><code>examples/unseen_domain.py</code></a>
+for three domains the library has never heard of.</p>
+<p>This is also the best shape for LLM authoring: a node/edge list is <em>data</em>,
+which models emit reliably, rather than choreography, which they don't.</p>
+<h3 id="rung-2-write-a-plugin">Rung 2: write a plugin</h3>
+<p>When the domain needs a real new noun — a Feynman diagram, a Smith chart, a
+circuit — add it once and it becomes as first-class as anything built in.</p>
 <h2 id="the-one-file-plugin">The one-file plugin</h2>
 <p>Scaffold it:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>easy<span class="w"> </span>new<span class="w"> </span>element<span class="w"> </span>orbit<span class="w">        </span><span class="c1"># → orbit_element.py</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>easy<span class="w"> </span>new<span class="w"> </span>action<span class="w"> </span>shockwave<span class="w">     </span><span class="c1"># → shockwave_action.py</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>easy<span class="w"> </span>new<span class="w"> </span>element<span class="w"> </span>orbit<span class="w">        </span><span class="c1"># → orbit_element.py</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>easy<span class="w"> </span>new<span class="w"> </span>action<span class="w"> </span>shockwave<span class="w">     </span><span class="c1"># → shockwave_action.py</span>
 </span></code></pre></div>
 <p>Which gives you the pattern:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">easymanim</span><span class="w"> </span><span class="kn">import</span> <span class="n">Element</span><span class="p">,</span> <span class="n">Scene</span><span class="p">,</span> <span class="n">element</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nd">@element</span><span class="p">(</span><span class="s2">&quot;orbit&quot;</span><span class="p">)</span>
-</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="k">def</span><span class="w"> </span><span class="nf">orbit_element</span><span class="p">(</span><span class="n">scene</span><span class="p">:</span> <span class="n">Scene</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Element</span><span class="p">:</span>
-</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;A body circling a centre — planets, electrons, load balancers.&quot;&quot;&quot;</span>
-</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="n">circle</span> <span class="o">=</span> <span class="n">scene</span><span class="o">.</span><span class="n">adapter</span><span class="o">.</span><span class="n">make_circle</span><span class="p">(</span>
-</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>        <span class="n">radius</span><span class="o">=</span><span class="mf">1.6</span><span class="p">,</span>
-</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>        <span class="n">fill_color</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">,</span>
-</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>        <span class="n">stroke_color</span><span class="o">=</span><span class="n">scene</span><span class="o">.</span><span class="n">theme</span><span class="o">.</span><span class="n">colors</span><span class="o">.</span><span class="n">accent</span><span class="p">,</span>
-</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="p">)</span>
-</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    <span class="n">body</span> <span class="o">=</span> <span class="n">scene</span><span class="o">.</span><span class="n">adapter</span><span class="o">.</span><span class="n">make_dot</span><span class="p">((</span><span class="mf">1.6</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="n">radius</span><span class="o">=</span><span class="mf">0.12</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">scene</span><span class="o">.</span><span class="n">theme</span><span class="o">.</span><span class="n">colors</span><span class="o">.</span><span class="n">warning</span><span class="p">)</span>
-</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="k">return</span> <span class="n">Element</span><span class="p">(</span>
-</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>        <span class="n">raw</span><span class="o">=</span><span class="n">scene</span><span class="o">.</span><span class="n">adapter</span><span class="o">.</span><span class="n">make_group</span><span class="p">([</span><span class="n">circle</span><span class="p">,</span> <span class="n">body</span><span class="p">]),</span>
-</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>        <span class="n">kind</span><span class="o">=</span><span class="s2">&quot;orbit&quot;</span><span class="p">,</span>
-</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>        <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">,</span>
-</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>        <span class="n">parts</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;path&quot;</span><span class="p">:</span> <span class="n">circle</span><span class="p">,</span> <span class="s2">&quot;body&quot;</span><span class="p">:</span> <span class="n">body</span><span class="p">},</span>
-</span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>    <span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">easymanim</span><span class="w"> </span><span class="kn">import</span> <span class="n">Element</span><span class="p">,</span> <span class="n">Scene</span><span class="p">,</span> <span class="n">element</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nd">@element</span><span class="p">(</span><span class="s2">&quot;orbit&quot;</span><span class="p">)</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="k">def</span><span class="w"> </span><span class="nf">orbit_element</span><span class="p">(</span><span class="n">scene</span><span class="p">:</span> <span class="n">Scene</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Element</span><span class="p">:</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;A body circling a centre — planets, electrons, load balancers.&quot;&quot;&quot;</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="n">circle</span> <span class="o">=</span> <span class="n">scene</span><span class="o">.</span><span class="n">adapter</span><span class="o">.</span><span class="n">make_circle</span><span class="p">(</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>        <span class="n">radius</span><span class="o">=</span><span class="mf">1.6</span><span class="p">,</span>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>        <span class="n">fill_color</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">,</span>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>        <span class="n">stroke_color</span><span class="o">=</span><span class="n">scene</span><span class="o">.</span><span class="n">theme</span><span class="o">.</span><span class="n">colors</span><span class="o">.</span><span class="n">accent</span><span class="p">,</span>
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>    <span class="p">)</span>
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>    <span class="n">body</span> <span class="o">=</span> <span class="n">scene</span><span class="o">.</span><span class="n">adapter</span><span class="o">.</span><span class="n">make_dot</span><span class="p">((</span><span class="mf">1.6</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="n">radius</span><span class="o">=</span><span class="mf">0.12</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">scene</span><span class="o">.</span><span class="n">theme</span><span class="o">.</span><span class="n">colors</span><span class="o">.</span><span class="n">warning</span><span class="p">)</span>
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>    <span class="k">return</span> <span class="n">Element</span><span class="p">(</span>
+</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>        <span class="n">raw</span><span class="o">=</span><span class="n">scene</span><span class="o">.</span><span class="n">adapter</span><span class="o">.</span><span class="n">make_group</span><span class="p">([</span><span class="n">circle</span><span class="p">,</span> <span class="n">body</span><span class="p">]),</span>
+</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>        <span class="n">kind</span><span class="o">=</span><span class="s2">&quot;orbit&quot;</span><span class="p">,</span>
+</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>        <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">,</span>
+</span><span id="__span-2-17"><a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>        <span class="n">parts</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;path&quot;</span><span class="p">:</span> <span class="n">circle</span><span class="p">,</span> <span class="s2">&quot;body&quot;</span><span class="p">:</span> <span class="n">body</span><span class="p">},</span>
+</span><span id="__span-2-18"><a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>    <span class="p">)</span>
 </span></code></pre></div>
 <p>Import the module anywhere before the scene builds, and every scene gains the
 verb:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">orbit_element</span>  <span class="c1"># registers on import</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">class</span><span class="w"> </span><span class="nc">Electrons</span><span class="p">(</span><span class="n">Scene</span><span class="p">):</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">build</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>        <span class="n">atom</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">orbit</span><span class="p">()</span>
-</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="n">atom</span><span class="p">,</span> <span class="n">at</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">orbit_element</span>  <span class="c1"># registers on import</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="k">class</span><span class="w"> </span><span class="nc">Electrons</span><span class="p">(</span><span class="n">Scene</span><span class="p">):</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">build</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>        <span class="n">atom</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">orbit</span><span class="p">()</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="n">atom</span><span class="p">,</span> <span class="n">at</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">)</span>
 </span></code></pre></div>
 <p>Three things make this the intended path rather than a workaround:</p>
 <ol>
@@ -1239,26 +1394,26 @@ verb:</p>
 </ol>
 <h2 id="testing-a-plugin">Testing a plugin</h2>
 <p>Plugins run under the dry-run adapter like everything else:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_orbit_builds</span><span class="p">():</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    <span class="kn">from</span><span class="w"> </span><span class="nn">easymanim</span><span class="w"> </span><span class="kn">import</span> <span class="n">Scene</span>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="k">class</span><span class="w"> </span><span class="nc">Probe</span><span class="p">(</span><span class="n">Scene</span><span class="p">):</span>
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>        <span class="k">def</span><span class="w"> </span><span class="nf">build</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>            <span class="bp">self</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">orbit</span><span class="p">(),</span> <span class="n">at</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">)</span>
-</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>    <span class="n">scene</span> <span class="o">=</span> <span class="n">Probe</span><span class="o">.</span><span class="n">dry_run</span><span class="p">()</span>
-</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    <span class="n">scene</span><span class="o">.</span><span class="n">build</span><span class="p">()</span>
-</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>    <span class="k">assert</span> <span class="n">scene</span><span class="o">.</span><span class="n">plan</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_orbit_builds</span><span class="p">():</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    <span class="kn">from</span><span class="w"> </span><span class="nn">easymanim</span><span class="w"> </span><span class="kn">import</span> <span class="n">Scene</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="k">class</span><span class="w"> </span><span class="nc">Probe</span><span class="p">(</span><span class="n">Scene</span><span class="p">):</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>        <span class="k">def</span><span class="w"> </span><span class="nf">build</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>            <span class="bp">self</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">orbit</span><span class="p">(),</span> <span class="n">at</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">)</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    <span class="n">scene</span> <span class="o">=</span> <span class="n">Probe</span><span class="o">.</span><span class="n">dry_run</span><span class="p">()</span>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>    <span class="n">scene</span><span class="o">.</span><span class="n">build</span><span class="p">()</span>
+</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>    <span class="k">assert</span> <span class="n">scene</span><span class="o">.</span><span class="n">plan</span>
 </span></code></pre></div>
 <h2 id="sharing-a-plugin">Sharing a plugin</h2>
 <p>Publish a package exposing entry points and it installs like any dependency —
 no imports needed in user code:</p>
-<div class="language-toml highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># pyproject.toml of easymanim-physics</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="k">[project.entry-points.</span><span class="s2">&quot;easymanim.elements&quot;</span><span class="k">]</span>
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">orbit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;easymanim_physics.elements:orbit_element&quot;</span>
-</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="k">[project.entry-points.</span><span class="s2">&quot;easymanim.actions&quot;</span><span class="k">]</span>
-</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">shockwave</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;easymanim_physics.actions:shockwave_action&quot;</span>
+<div class="language-toml highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># pyproject.toml of easymanim-physics</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="k">[project.entry-points.</span><span class="s2">&quot;easymanim.elements&quot;</span><span class="k">]</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">orbit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;easymanim_physics.elements:orbit_element&quot;</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="k">[project.entry-points.</span><span class="s2">&quot;easymanim.actions&quot;</span><span class="k">]</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="n">shockwave</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;easymanim_physics.actions:shockwave_action&quot;</span>
 </span></code></pre></div>
 <p>The registry loads entry points on first use (groups <code>easymanim.elements</code>,
 <code>easymanim.actions</code>, <code>easymanim.themes</code>, <code>easymanim.templates</code>). The path from
