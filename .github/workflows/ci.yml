@@ -18,7 +18,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.11", "3.12"]
+        # Manim 0.19.2+ requires Python >=3.11, and EasyManim's adapter targets
+        # Manim 0.20.x — so 3.11 is the floor for the whole stack.
+        python-version: ["3.11", "3.12"]
 
     steps:
       - uses: actions/checkout@v4

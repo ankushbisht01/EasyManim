@@ -30,7 +30,7 @@ If applicable, add screenshots or the terminal traceback to help explain your pr
 
 **Environment details:**
  - OS: [e.g. macOS 14, Ubuntu 22.04, Windows 11]
- - Python version: [e.g. 3.10.12]
+ - Python version: [e.g. 3.11.9]
  - EasyManim version: [e.g. 0.1.0]
  - Manim version: [e.g. 0.20.1]
 
