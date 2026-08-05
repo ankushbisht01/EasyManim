@@ -14,6 +14,26 @@ from .element import Element
 from .registry import action
 from .scene import Scene
 
+#: Manim's default frame, with a margin. Callouts are kept inside it.
+_FRAME_WIDTH = 14.22
+_FRAME_HEIGHT = 8.0
+_MARGIN = 0.35
+
+
+def _clamp_to_frame(raw: Any) -> None:
+    """Nudge a mobject back inside the frame if placement pushed it out."""
+    try:
+        center = raw.get_center()
+        half_w, half_h = float(raw.width) / 2, float(raw.height) / 2
+    except Exception:  # pragma: no cover - dry-run mobjects without geometry.
+        return
+    limit_x = _FRAME_WIDTH / 2 - _MARGIN - half_w
+    limit_y = _FRAME_HEIGHT / 2 - _MARGIN - half_h
+    x = min(max(float(center[0]), -limit_x), limit_x) if limit_x > 0 else 0.0
+    y = min(max(float(center[1]), -limit_y), limit_y) if limit_y > 0 else 0.0
+    if hasattr(raw, "move_to"):
+        raw.move_to((x, y, 0))
+
 
 @action("spotlight")
 def spotlight_action(
@@ -50,10 +70,19 @@ def annotate_action(
     target's boundary itself, so the callout stays correct if the target moves.
     """
     note = scene.label(text, color=color)
-    if side == "below":
-        scene.show(note, below=target, **opts)
-    else:
-        scene.show(note, beside=target, **opts)
+    # Place first, then clamp, then animate: a callout on an element near the
+    # frame edge would otherwise be drawn half off-screen, and the arrow would
+    # be aimed at wherever it landed.
+    scene.adapter.place(
+        note.raw,
+        below=target.raw if side == "below" else None,
+        beside=target.raw if side != "below" else None,
+        # `lg`, not `md`: a callout needs room for a readable arrow between it
+        # and its subject, or the connector renders as a stubby tip.
+        buff=scene.theme.spacing.lg,
+    )
+    _clamp_to_frame(note.raw)
+    scene.show(note, **opts)
     link = scene.connect(note, target, color=color)
     scene.draw_on(link)
     return scene.group(note, link, name="annotation")

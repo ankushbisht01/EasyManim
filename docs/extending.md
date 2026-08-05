@@ -2,8 +2,46 @@
 
 The question every framework eventually faces: *what happens when my domain
 isn't covered?* In EasyManim the answer is **not** "go back to raw Manim in
-your scene." It's: write a plugin once, and your new vocabulary becomes as
-first-class as the built-in one.
+your scene," and it is **not** "wait for us to add fifty more verbs" — that
+road just rebuilds Manim. There are three rungs, and most domains stop at the
+first.
+
+## The ladder
+
+| Rung | When | Cost |
+|---|---|---|
+| **1. `diagram`** | The domain is *things and relationships* — most are | Zero code |
+| **2. A plugin** | The domain needs a genuinely new visual noun | One file |
+| **3. Raw Manim** | One-off flourish inside a plugin | Contained |
+
+### Rung 1: model it as data
+
+Immunology, monetary policy, compiler passes, food webs, org charts, protocol
+handshakes — none are built in, and none need to be:
+
+```python
+cascade = self.diagram(
+    {"apc": "Antigen-presenting cell", "helper": "Helper T cell", "b": "B cell"},
+    [("apc", "helper", "presents"), ("helper", "b", "activates")],
+    layout="tree",     # or auto, grid, circle, spring, row
+)
+self.show(cascade, at="center")
+self.ripple(cascade)                  # nodes are children: the wave sweeps them
+self.spotlight(cascade["b"])          # every node stays addressable
+```
+
+Layout is automatic, nodes are addressable by key, and the entire verb
+grammar applies — because the verbs describe *film*, not subject matter. See
+[`examples/unseen_domain.py`](https://github.com/ankushbisht01/EasyManim/blob/main/examples/unseen_domain.py)
+for three domains the library has never heard of.
+
+This is also the best shape for LLM authoring: a node/edge list is *data*,
+which models emit reliably, rather than choreography, which they don't.
+
+### Rung 2: write a plugin
+
+When the domain needs a real new noun — a Feynman diagram, a Smith chart, a
+circuit — add it once and it becomes as first-class as anything built in.
 
 ## The one-file plugin
 

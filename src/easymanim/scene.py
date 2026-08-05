@@ -1442,6 +1442,20 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
         )
         return normalized[0] if len(normalized) == 1 else tuple(normalized)
 
+    @staticmethod
+    def _holds(container: Element[Any], target: Element[Any]) -> bool:
+        """Whether ``target`` is ``container`` or lives somewhere inside it.
+
+        Identity is the raw mobject, not the element id: indexing a container
+        (``diagram["cache"]``) hands back a freshly wrapped part whose id is
+        its own, while the mobject underneath is shared with the child.
+        """
+        if container.raw is target.raw:
+            return True
+        if container.id is not None and container.id == target.id:
+            return True
+        return any(Scene._holds(child, target) for child in container.children)
+
     def dim_except(
         self,
         targets: Element[Any] | Sequence[Element[Any]],
@@ -1449,10 +1463,24 @@ class Scene(_ManimSceneBase):  # type: ignore[misc, valid-type]
         amount: float = 0.55,
         **opts: Any,
     ) -> None:
-        keep = {target.id for target in self._normalize_elements([targets])}
+        kept = self._normalize_elements([targets])
+        keep_raws = {id(target.raw) for target in kept}
+
+        def dim_tree(element: Element[Any]) -> None:
+            if id(element.raw) in keep_raws:
+                return
+            # Keeping one node of a staged group means dimming that group's
+            # *other* children — dimming the group wholesale would darken the
+            # very thing being spotlit, which is what a container-level id
+            # comparison does.
+            if element.children and any(self._holds(element, target) for target in kept):
+                for child in element.children:
+                    dim_tree(child)
+                return
+            self.dim(element, amount=amount, **opts)
+
         for element in self._stage.all():
-            if element.id not in keep:
-                self.dim(element, amount=amount, **opts)
+            dim_tree(element)
 
     def focus(
         self,

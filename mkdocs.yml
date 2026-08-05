@@ -44,6 +44,7 @@ nav:
     - Algorithmic Primitives: algorithmic-primitives.md
   - Extending:
     - Plugins & Registry: extending.md
+    - Writing with an LLM: llm-authoring.md
   - Gallery:
     - Examples: examples.md
   - Roadmap:

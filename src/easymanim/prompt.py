@@ -57,8 +57,9 @@ _RULES: tuple[str, ...] = (
     'Colours are theme names — "accent", "success", "warning", "muted" — '
     "never hex values.",
     "Prefer a domain element (`array`, `tree`, `flow`, `axes`, `matrix`, …) "
-    "over hand-assembled rectangles; reach for `panel`/`rect` only when "
-    "nothing richer fits.",
+    "over hand-assembled rectangles. For a domain nothing covers, model it as "
+    "`self.diagram(nodes, edges)` — labelled things plus relationships, laid "
+    "out automatically — before considering anything lower-level.",
     "Validate cheaply, render once: `easy check file.py SceneName --strict --json`, "
     "then `easy storyboard` for one PNG per beat, then `easy render`.",
     "No element fits? Extend instead of degrading: scaffold with "
@@ -136,6 +137,8 @@ _CORE_API: dict[str, list[tuple[str, str]]] = {
 #: Human-readable titles for the registry's built-in modules. Anything not
 #: listed here is a third-party or user plugin and is labelled as such.
 _MODULE_TITLES = {
+    "easymanim.diagram": "The universal diagram (any domain as nodes + edges)",
+    "easymanim.moves": "Cinematic moves",
     "easymanim.components": "Diagram & code components",
     "easymanim.domains.ada": "Algorithms & data structures (ada)",
     "easymanim.domains.calculus": "Calculus",
@@ -219,11 +222,13 @@ def _version() -> str:
 
 
 def _module_sort_key(module: str) -> tuple[int, str]:
-    if module == "easymanim.components":
-        return (0, module)
-    if module.startswith("easymanim.domains"):
+    if module == "easymanim.diagram":
+        return (0, module)  # The universal fallback leads: it covers any domain.
+    if module in ("easymanim.components", "easymanim.moves"):
         return (1, module)
-    return (2, module)  # Plugins come last, clearly labelled.
+    if module.startswith("easymanim.domains"):
+        return (2, module)
+    return (3, module)  # Plugins come last, clearly labelled.
 
 
 def _grouped_registry() -> dict[str, list[tuple[str, str, Callable[..., Any]]]]:

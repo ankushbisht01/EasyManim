@@ -46,17 +46,48 @@ easy new element orbit   # scaffold a plugin: your own self.orbit(...) verb
 
 ### Writing scenes with an LLM
 
-EasyManim is new, so no model has it in training data — give your model the
-API card instead. `easy prompt` (or the committed [llms.txt](llms.txt)) emits a
-~3k-token card with the core verbs, the author rules, and every registered
-element — **including your own plugins**, which are documented automatically.
-`easy prompt --json` emits the same card as structured data. Then close the
-loop: `easy check --json` returns structured errors (with `did_you_mean`
-suggestions) the model can self-correct from, and `easy storyboard` renders
-one PNG per beat so a multimodal model can critique its own frames before a
-full render. Have narration audio? `self.sync("narration.words.json")` makes
-every `beat(say=...)` follow the real word timestamps — see
-[examples/two_pointers.py](examples/two_pointers.py).
+EasyManim is new, so no model has it in training data. Three ways to fix that,
+in increasing order of automation:
+
+```bash
+easy prompt                       # 1. paste the API card into any chat
+easy agent                        # 2. install it into AGENTS.md / CLAUDE.md
+pip install "easymanim[mcp]"      # 3. let agents discover the tools themselves
+easy mcp
+```
+
+The card is generated from the live registry, so **your own plugins are
+documented automatically**. The MCP server exposes four tools — `api_card`,
+`check_scene`, `plan_scene`, `scaffold_plugin` — to any MCP client.
+
+Then close the loop: `easy check --json` returns structured errors (with
+`did_you_mean` suggestions) the model self-corrects from, and `easy
+storyboard` renders one PNG per beat so a multimodal model can critique its
+own frames before a full render. With narration audio,
+`self.sync("narration.words.json")` pins every `beat(say=...)` to real word
+timestamps — see [examples/two_pointers.py](examples/two_pointers.py) and
+[docs/llm-authoring.md](docs/llm-authoring.md).
+
+### Domains we never thought of
+
+The verb list stays small on purpose — growing it forever would just rebuild
+Manim. Instead, any "things and relationships" domain is described as data:
+
+```python
+cascade = self.diagram(
+    {"apc": "Antigen-presenting cell", "helper": "Helper T cell", "b": "B cell"},
+    [("apc", "helper", "presents"), ("helper", "b", "activates")],
+    layout="tree",
+)
+self.show(cascade, at="center")
+self.ripple(cascade)              # every verb still applies
+```
+
+Layout is automatic and nodes stay addressable (`cascade["b"]`). When a domain
+truly needs a new visual noun, `easy new element <name>` scaffolds a plugin —
+raw Manim lives inside it, scenes stay intent-first, and the API card picks it
+up. See [examples/unseen_domain.py](examples/unseen_domain.py) and
+[docs/extending.md](docs/extending.md).
 
 ## Diagram Vocabulary
 

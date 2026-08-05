@@ -331,6 +331,34 @@ class ManimCE020Adapter:
     ) -> Any:
         return self._arrow(start, end, buff=buff, color=color, width=width, tip_length=tip_length)
 
+    @staticmethod
+    def _edge_point(raw: Any, toward: Any) -> Any:
+        """Where the line to ``toward`` leaves ``raw``'s bounding box.
+
+        Manim's own ``get_boundary_point`` returns the extreme *vertex* in a
+        direction, which for a rectangle (or a group holding one) is a corner
+        — so two vertically stacked boxes get an arrow that starts at one
+        corner and ends at another, leaning across the drawing. Intersecting
+        the centre-to-centre ray with the box instead lands the arrow on the
+        face, centred, which is what an author means by "connect these".
+        """
+        import numpy as np
+
+        center = np.array(raw.get_center(), dtype=float)
+        delta = np.array(toward, dtype=float)[:3] - center
+        half_w, half_h = float(raw.width) / 2, float(raw.height) / 2
+        dx, dy = float(delta[0]), float(delta[1])
+        if abs(dx) < 1e-9 and abs(dy) < 1e-9:
+            return center
+        scales = []
+        if abs(dx) > 1e-9 and half_w > 0:
+            scales.append(half_w / abs(dx))
+        if abs(dy) > 1e-9 and half_h > 0:
+            scales.append(half_h / abs(dy))
+        if not scales:
+            return center
+        return center + delta * min(scales)
+
     def make_connector(
         self,
         start_raw: Any,
@@ -340,17 +368,19 @@ class ManimCE020Adapter:
         buff: float = 0.1,
         tip_length: float = 0.24,
     ) -> Any:
-        # Passing the two mobjects lets Manim anchor the arrow to their
-        # boundaries; the geometry is otherwise identical to make_arrow, so the
-        # two share one tip/stroke policy rather than drifting apart.
+        # Resolve both attachment points from the two bounding boxes, then
+        # build the arrow from plain points — the geometry is otherwise
+        # identical to make_arrow, so the two share one tip/stroke policy
+        # rather than drifting apart.
         try:
-            return self._arrow(
-                start_raw, end_raw, buff=buff, color=color, width=width, tip_length=tip_length
-            )
+            start_center = start_raw.get_center()
+            end_center = end_raw.get_center()
+            start = self._edge_point(start_raw, end_center)
+            end = self._edge_point(end_raw, start_center)
         except Exception:
-            c1 = start_raw.get_center() if hasattr(start_raw, "get_center") else start_raw
-            c2 = end_raw.get_center() if hasattr(end_raw, "get_center") else end_raw
-            return self._arrow(c1, c2, buff=buff, color=color, width=width, tip_length=tip_length)
+            start = start_raw.get_center() if hasattr(start_raw, "get_center") else start_raw
+            end = end_raw.get_center() if hasattr(end_raw, "get_center") else end_raw
+        return self._arrow(start, end, buff=buff, color=color, width=width, tip_length=tip_length)
 
     def make_dot(self, point: Any, radius: float, color: str) -> Any:
         return self.m.Dot(point=point, radius=radius, color=color)

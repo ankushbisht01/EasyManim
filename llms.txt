@@ -17,7 +17,7 @@ stays one attribute away.
 2. Never compute coordinates. Place with `below=`, `beside=`, `at=` and anchors (`el.at("right")`); spacing comes from `buff=` presets, not hand-tuned floats.
 3. One idea per beat, and give every beat a `say=` line — visuals then hold for at least as long as the narration automatically.
 4. Colours are theme names — "accent", "success", "warning", "muted" — never hex values.
-5. Prefer a domain element (`array`, `tree`, `flow`, `axes`, `matrix`, …) over hand-assembled rectangles; reach for `panel`/`rect` only when nothing richer fits.
+5. Prefer a domain element (`array`, `tree`, `flow`, `axes`, `matrix`, …) over hand-assembled rectangles. For a domain nothing covers, model it as `self.diagram(nodes, edges)` — labelled things plus relationships, laid out automatically — before considering anything lower-level.
 6. Validate cheaply, render once: `easy check file.py SceneName --strict --json`, then `easy storyboard` for one PNG per beat, then `easy render`.
 7. No element fits? Extend instead of degrading: scaffold with `easy new element <name>`, put the raw Manim inside the plugin, and keep the scene intent-first. Registered plugins appear in this card automatically.
 
@@ -78,6 +78,10 @@ Generated from the live registry: anything registered with `@element`,
 `@action`, or `@template` — including your own plugins — appears here
 automatically and is called as `self.<name>(...)`.
 
+### The universal diagram (any domain as nodes + edges)
+
+- `self.diagram(nodes, edges=(), *, layout='auto', node_width=2.2, node_height=0.9, name=None)` — Labelled nodes plus edges, laid out automatically — model any domain as data. [element]
+
 ### Diagram & code components
 
 - `self.arrow(start, end, *, name=None, buff=None, color='text')` — Renders a themed arrow with the scene's shared tip geometry. [element]
@@ -109,6 +113,12 @@ automatically and is called as `self.<name>(...)`.
 - `self.swap_slots(a, b, *, run_time=None, duration=None, easing=None)` — Exchanges positions of two elements using an arc path. [action]
 - `self.travel(target, waypoints, *, run_time=None, easing=None)` — Move an element through a list of points, one hop at a time. [action]
 
+### Cinematic moves
+
+- `self.annotate(target, text, *, side='right', color='accent', **opts)` — A placed label plus an arrow onto the target — a callout in one call. [action]
+- `self.ripple(target, *, scale=1.15, stagger=0.12, color=None, run_time=None, duration=None, easing=None)` — Pulse a container's children one after another — motion that scans. [action]
+- `self.spotlight(*targets, amount=0.75, zoom=False, **opts)` — Dim the world so only the targets stay lit; ``zoom=True`` also flies in. [action]
+
 ### Algorithms & data structures (ada)
 
 - `self.array(values, *, indices=False, name=None, cell_size=0.8, gap=0.05)` — Creates a 1D sequence of cells with optional indices. [element]
@@ -137,12 +147,6 @@ automatically and is called as `self.<name>(...)`.
 
 - `self.normal_distribution(mu=0, sigma=1, *, name=None)` — Draws a normal distribution bell curve. [element]
 - `self.venn_diagram(*sets, name=None)` — Draws a 2 or 3 set Venn Diagram. [element]
-
-### Plugin: `easymanim.moves`
-
-- `self.annotate(target, text, *, side='right', color='accent', **opts)` — A placed label plus an arrow onto the target — a callout in one call. [action]
-- `self.ripple(target, *, scale=1.15, stagger=0.12, color=None, run_time=None, duration=None, easing=None)` — Pulse a container's children one after another — motion that scans. [action]
-- `self.spotlight(*targets, amount=0.75, zoom=False, **opts)` — Dim the world so only the targets stay lit; ``zoom=True`` also flies in. [action]
 
 ## Extending: when no element fits
 

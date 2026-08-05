@@ -31,6 +31,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+mcp = [
+  "mcp>=1.2",
+]
 dev = [
   "pytest>=8.0",
   "pytest-cov>=4.1",
@@ -89,12 +92,14 @@ module = [
 follow_imports = "skip"
 ignore_missing_imports = true
 
-# Other third parties ship no stubs; don't fail on their imports.
+# Other third parties ship no stubs; don't fail on their imports. `mcp` is an
+# optional extra, so it is absent from a default dev install by design.
 [[tool.mypy.overrides]]
 module = [
   "networkx.*",
   "pygments.*",
   "scipy.*",
+  "mcp.*",
 ]
 ignore_missing_imports = true
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from . import (
     components,  # Register components
+    diagram,  # Register the universal diagram noun
     domains,  # Register domain modules
     moves,  # Register cinematic moves
 )
@@ -51,6 +52,7 @@ __all__ = [
     "action",
     "as_element",
     "components",
+    "diagram",
     "domains",
     "element",
     "moves",
